@@ -1,6 +1,6 @@
 # VLU - DormFlow | Chuyên đề tốt nghiệp 2
 
-Bộ kế hoạch cộng tác xây dựng ứng dụng web đăng ký lưu trú, quản lý phòng và thu phí ký túc xá cho nhóm 4 người.
+Ứng dụng web đăng ký lưu trú, quản lý phòng và thu phí ký túc xá, kèm tài liệu cộng tác của nhóm 4 người.
 
 ## Thông tin đề tài và học phần
 
@@ -20,25 +20,69 @@ Bộ kế hoạch cộng tác xây dựng ứng dụng web đăng ký lưu trú,
 
 ## Trạng thái dự án
 
-**Backend đã được review và kiểm tra trên PostgreSQL ngày 02/11/2026.** Mỗi nhánh chứa module role của mình và Shared; bản ghép kiểm chứng đủ 51 operation, sẵn sàng để chủ dự án review/tích hợp trước frontend. Xem [báo cáo sẵn sàng](Coordination/reports/2026-11-02-backend-readiness.md) để biết phiên bản, kết quả, nơi giữ source từng nhánh và phần NFR-03 còn chờ.
+**Nhánh `main` đã có bộ Docker chạy frontend, backend và PostgreSQL, tự khởi tạo dữ liệu demo.** Sau khi clone, khởi động bằng một lệnh, không cần cài riêng Node.js, npm hoặc PostgreSQL.
+
+Đã kiểm chứng build và khởi động từ source sạch, 52/52 tài khoản đăng nhập qua frontend production, form đăng nhập ba vai trò và giữ dữ liệu sau khi khởi động lại. Xem [checkpoint Docker](Coordination/tasks/DOCKER-MAIN-20261202/progress.md) về môi trường kiểm tra và giới hạn. Báo cáo backend trước đó được giữ tại [báo cáo sẵn sàng](Coordination/reports/2026-11-02-backend-readiness.md).
 
 ## Bắt đầu
 
 ### Chạy demo bằng Docker sau khi clone
 
-Máy chỉ cần Git và Docker có Compose, Docker Engine đã chạy và có kết nối mạng. Docker Desktop trên Windows cần hoàn tất cấu hình WSL 2 theo hướng dẫn cài đặt của Docker. Không cần cài riêng Node.js, npm, PostgreSQL hoặc tạo `.env`.
+**Chuẩn bị máy:** cài Git và Docker Desktop có Compose, mở Docker Desktop và chờ Engine hoạt động. Trên Windows, hoàn tất cấu hình WSL 2 theo yêu cầu của Docker Desktop. Máy cần có mạng cho lần build đầu và cổng 3000 còn trống. Không cần cài riêng Node.js, npm, PostgreSQL, tạo `.env` hoặc tạo tài khoản thủ công.
 
-Sau khi clone, mở terminal tại thư mục gốc và chạy đúng một lệnh:
+Clone nhánh `main` và vào thư mục dự án:
+
+```powershell
+git clone --branch main https://github.com/XunNam/CDTN2-Team01-DormitoryMGMTApp.git
+cd CDTN2-Team01-DormitoryMGMTApp
+```
+
+**Sau bước clone**, chạy đúng một lệnh để build và khởi động toàn bộ ứng dụng:
 
 ```powershell
 docker compose up --build -d --wait
 ```
 
-Mở http://localhost:3000/login. Bộ demo tự tạo 1 ADMIN (`demo.admin`), 1 BQL (`demo.bql`), 50 sinh viên, 20 phòng tòa I. Có 40 sinh viên được xếp phòng ngẫu nhiên và 10 sinh viên chưa đăng ký. Mật khẩu ngẫu nhiên riêng từng tài khoản được xuất tại `demo-output/accounts.csv` trên máy đang chạy. File này không nằm trên GitHub. Chạy lại giữ dữ liệu và mật khẩu, không reset DB. Cổng 3000 cần trống. Xem [hướng dẫn Docker demo](DOCKER-DEMO.md).
+Lần đầu có thể mất vài phút để tải image, thư viện và font. Khi lệnh hoàn tất thành công, mở [trang đăng nhập](http://localhost:3000/login).
 
-Đây là cấu hình demo HTTP cục bộ. Bộ đóng gói và dữ liệu minh họa được bàn giao trên nhánh `deploy`.
+### Tài khoản và dữ liệu demo
 
-### Chạy backend và frontend cùng lúc
+| Vai trò | Nhóm đăng nhập | Tên đăng nhập / MSSV |
+|---|---|---|
+| ADMIN | Nhân sự | `demo.admin` |
+| BQL | Nhân sự | `demo.bql` |
+| Sinh viên | Sinh viên | `DEMO001` đến `DEMO050` |
+
+Mỗi tài khoản có mật khẩu ngẫu nhiên riêng. Mở **`demo-output/accounts.csv`** trên máy đang chạy để xem mật khẩu và phòng ban đầu. File này được tạo tự động, không có trên GitHub. Mỗi môi trường dựng mới có bộ mật khẩu riêng.
+
+Bộ demo có 20 phòng tòa I, mỗi phòng 6 chỗ. Có 40 sinh viên được xếp phòng ngẫu nhiên phù hợp giới tính và 10 sinh viên chưa có đơn đăng ký để thực hiện demo. Trong CSV, tìm trạng thái **Chưa đăng ký** để chọn tài khoản gửi đơn. Kỳ đăng ký đang mở, 40 hồ sơ ở trạng thái đã xếp phòng để tiếp tục demo nhận phòng và thu phí.
+
+### Dừng, chạy lại và kiểm tra lỗi Docker
+
+Dừng ứng dụng, giữ dữ liệu:
+
+```powershell
+docker compose down
+```
+
+Khởi động lại:
+
+```powershell
+docker compose up -d --wait
+```
+
+Dữ liệu và mật khẩu được giữ nguyên khi chạy lại. Giữ thư mục `demo-output` cùng volume DB. Không dùng `docker compose down -v` nếu muốn giữ dữ liệu, vì tùy chọn `-v` xóa volume DB.
+
+Nếu khởi động lỗi, xem trạng thái và log:
+
+```powershell
+docker compose ps -a
+docker compose logs init backend frontend
+```
+
+Nếu cổng 3000 đang được dùng, dừng ứng dụng đang chiếm cổng hoặc xem cách đổi cổng trong [hướng dẫn Docker demo](DOCKER-DEMO.md). Đây là demo HTTP cục bộ, dùng DB riêng trong Docker. Thông tin bảo vệ cấu hình và mật khẩu xem [SECURITY.md](SECURITY.md).
+
+### Phát triển local với Node.js và PostgreSQL
 
 Môi trường hiện hành dùng Node.js 26 và npm 11 theo yêu cầu ngày 13/11/2026. Với fnm, kích hoạt Node trong phiên PowerShell trước khi chạy npm:
 
