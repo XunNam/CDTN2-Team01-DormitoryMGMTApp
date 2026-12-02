@@ -4,3 +4,31 @@ __pycache__/
 *.pyc
 designs/**/history/
 designs/**/.artifact-server.log
+
+# Local configuration and generated demo credentials
+.env
+.env.*
+!.env.example
+!.env.test.example
+!.env.*.example
+/demo-output/*
+!/demo-output/.gitkeep
+
+# Private keys, certificates, database backups and local output
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+*.dump
+*.backup
+*.sql.gz
+*.log
+/backups/
+/secrets/
+/credentials/
+.npmrc
+.netrc
+.aws/
+.ssh/

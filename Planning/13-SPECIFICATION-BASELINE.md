@@ -31,6 +31,12 @@ Kiểm chứng: unit về transaction cleanup và timestamp precision; PostgreSQ
 
 **OWNER_CONFIRMED:** chủ dự án yêu cầu trên nhánh `config/backend-frontend` đổi hash length sang **64 byte** và commit/push bổ sung. Áp dụng cho cấp tài khoản ADMIN/BQL/SV, đổi mật khẩu và bootstrap ADMIN; giữ Argon2id, memoryCost 65536 KiB, timeCost 3, parallelism 1 và salt ngẫu nhiên. Thay lựa chọn hashLength 32 trước đây tại Shared/03-data-contracts.md. Hash cũ 32 byte vẫn được xác minh bằng thông số trong chuỗi Encoded; không reset mật khẩu hoặc sửa dữ liệu tài khoản hiện có. Chỉ mật khẩu được tạo/đổi sau cập nhật sinh digest 64 byte. Không đổi độ dài token CSRF, session secret hoặc yêu cầu mật khẩu.
 
+## Docker demo sau clone ngày 02/12/2026
+
+**OWNER_CONFIRMED:** chuyển Docker/demo từ bản Restore sang repo chính. Sau clone, máy đã có Git và Docker/Compose chạy bằng một lệnh, không cần Node/npm/PostgreSQL hoặc .env tự chuẩn bị. Tạo 1 ADMIN, 1 BQL, 50 hồ sơ/tài khoản sinh viên giả và phòng tòa I. Xếp ngẫu nhiên 40 sinh viên, để 10 sinh viên chưa đăng ký. Chỉ khởi tạo khi DB trống, giữ dữ liệu khi chạy lại. Xuất danh sách đăng nhập vào file local và rà soát bí mật trước public.
+
+**DELEGATED_SELECTION:** 20 phòng, 6 chỗ/phòng, chia đều nam/nữ, 25 sinh viên mỗi giới tính. Kỳ đăng ký mở, 40 hồ sơ ALLOCATED. Mật khẩu ngẫu nhiên riêng và Argon2id 64 byte. Manifest, CSV và khóa phiên bị Git ignore và loại khỏi image. Docker DB riêng, không dùng hoặc reset PostgreSQL local. Giữ schema hỗ trợ mã phòng có dấu chấm hiện có ở repo chính. Đây là demo HTTP local, không chứng nhận Cloud/HTTPS. Xem DOCKER-DEMO.md và checkpoint DOCKER-MAIN-20261202.
+
 ## Nguồn triển khai
 
 - [Danh mục API](<../API Endpoint/README.md>) và [schemas](<../API Endpoint/Shared/schemas.json>).
