@@ -24,6 +24,20 @@ Bộ kế hoạch cộng tác xây dựng ứng dụng web đăng ký lưu trú,
 
 ## Bắt đầu
 
+### Chạy demo bằng Docker sau khi clone
+
+Máy chỉ cần Git và Docker có Compose, Docker Engine đã chạy và có kết nối mạng. Docker Desktop trên Windows cần hoàn tất cấu hình WSL 2 theo hướng dẫn cài đặt của Docker. Không cần cài riêng Node.js, npm, PostgreSQL hoặc tạo `.env`.
+
+Sau khi clone, mở terminal tại thư mục gốc và chạy đúng một lệnh:
+
+```powershell
+docker compose up --build -d --wait
+```
+
+Mở http://localhost:3000/login. Bộ demo tự tạo 1 ADMIN (`demo.admin`), 1 BQL (`demo.bql`), 50 sinh viên, 20 phòng tòa I. Có 40 sinh viên được xếp phòng ngẫu nhiên và 10 sinh viên chưa đăng ký. Mật khẩu ngẫu nhiên riêng từng tài khoản được xuất tại `demo-output/accounts.csv` trên máy đang chạy. File này không nằm trên GitHub. Chạy lại giữ dữ liệu và mật khẩu, không reset DB. Cổng 3000 cần trống. Xem [hướng dẫn Docker demo](DOCKER-DEMO.md).
+
+Đây là cấu hình demo HTTP cục bộ. Bộ đóng gói và dữ liệu minh họa được bàn giao trên nhánh `deploy`.
+
 ### Chạy backend và frontend cùng lúc
 
 Môi trường hiện hành dùng Node.js 26 và npm 11 theo yêu cầu ngày 13/11/2026. Với fnm, kích hoạt Node trong phiên PowerShell trước khi chạy npm:
