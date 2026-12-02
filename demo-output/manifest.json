@@ -1,0 +1,657 @@
+{
+  "version": 1,
+  "createdAt": "2026-12-02T14:40:59.603Z",
+  "buildingId": "3ddb9536-f653-4a3e-bfb0-0d6271447910",
+  "accounts": [
+    {
+      "id": "c0e862d0-0713-4f41-8071-8b4ceafcdad4",
+      "profileId": null,
+      "role": "ADMIN",
+      "identifier": "demo.admin",
+      "displayName": "Quản trị viên minh họa",
+      "gender": null,
+      "password": "Demo-B3Z7M8VZRc1A0x3d"
+    },
+    {
+      "id": "5a645257-3464-4a3e-b256-04f5107eba03",
+      "profileId": null,
+      "role": "BQL",
+      "identifier": "demo.bql",
+      "displayName": "Ban quản lý minh họa",
+      "gender": null,
+      "password": "Demo-7v-vmLkHovFuzqHH"
+    },
+    {
+      "id": "f4cf39f0-c78a-4c43-a529-2ff40717fe71",
+      "profileId": "6be23cae-6c61-475c-a658-db9dd918e7cf",
+      "role": "SV",
+      "identifier": "DEMO001",
+      "displayName": "Sinh viên minh họa 01",
+      "gender": "MALE",
+      "password": "Demo-kTGvjMZXxZqILt21",
+      "roomId": "6482f2e5-943c-458f-9d76-cde7e2169934"
+    },
+    {
+      "id": "c063d960-094d-4f91-b6c0-a1a8de50528d",
+      "profileId": "e21c950b-78df-477f-95f4-28bf9ec2d85f",
+      "role": "SV",
+      "identifier": "DEMO002",
+      "displayName": "Sinh viên minh họa 02",
+      "gender": "MALE",
+      "password": "Demo-Om53-6Vk6jVP9DCs",
+      "roomId": "7eb9b716-58ab-4d2e-a2e6-c4cf4b48cca3"
+    },
+    {
+      "id": "a778ef43-dcd2-4e19-8cd7-088fdf3e111c",
+      "profileId": "c46a0a1c-35b7-4c2e-bc50-6336d14af96f",
+      "role": "SV",
+      "identifier": "DEMO003",
+      "displayName": "Sinh viên minh họa 03",
+      "gender": "MALE",
+      "password": "Demo-BCLmfkuwq3fSsUOI",
+      "roomId": "4fd21df2-2e57-45df-ad72-8532b938f02a"
+    },
+    {
+      "id": "2f4d0cef-6bd5-4f24-b015-30052fb90d01",
+      "profileId": "fb5efd6f-fc2f-4c43-87cd-b58fb9abb809",
+      "role": "SV",
+      "identifier": "DEMO004",
+      "displayName": "Sinh viên minh họa 04",
+      "gender": "MALE",
+      "password": "Demo-a8D_tj1KelmbeGTD"
+    },
+    {
+      "id": "c0c92f93-86eb-40d2-9720-f57f2823470f",
+      "profileId": "83c1704b-d264-441b-be97-950ede8b9643",
+      "role": "SV",
+      "identifier": "DEMO005",
+      "displayName": "Sinh viên minh họa 05",
+      "gender": "MALE",
+      "password": "Demo-adnRXevQLk-U8_CS",
+      "roomId": "4fd21df2-2e57-45df-ad72-8532b938f02a"
+    },
+    {
+      "id": "e3f4501c-441f-4512-9cee-44a06bf6cad0",
+      "profileId": "c1659066-877d-422c-9f5b-9651dff9200e",
+      "role": "SV",
+      "identifier": "DEMO006",
+      "displayName": "Sinh viên minh họa 06",
+      "gender": "MALE",
+      "password": "Demo-nwoDu-HrBPcWJ84j",
+      "roomId": "f3a4dcca-a7ba-408d-a22a-d658b05e31cb"
+    },
+    {
+      "id": "191d2cd0-847b-49cb-8d56-5dda728acca8",
+      "profileId": "8b17cd19-78ac-4c68-96b2-ad83df4eee4d",
+      "role": "SV",
+      "identifier": "DEMO007",
+      "displayName": "Sinh viên minh họa 07",
+      "gender": "MALE",
+      "password": "Demo-NRzwwgUZgGehc68W",
+      "roomId": "7eb9b716-58ab-4d2e-a2e6-c4cf4b48cca3"
+    },
+    {
+      "id": "f28ae41b-4f0c-4bd5-b34b-a720ce62fc6b",
+      "profileId": "24e423c3-fb80-438b-a98a-968e99fd4746",
+      "role": "SV",
+      "identifier": "DEMO008",
+      "displayName": "Sinh viên minh họa 08",
+      "gender": "MALE",
+      "password": "Demo-wTxlr1CUN18kbUrX",
+      "roomId": "dc443d39-2342-4f5d-aba5-07e63845eae7"
+    },
+    {
+      "id": "7052a1c3-e9f8-4f76-bb49-4cf2ff0edc91",
+      "profileId": "2cb1ad1e-817d-4b2b-a226-0f2ab06b75d2",
+      "role": "SV",
+      "identifier": "DEMO009",
+      "displayName": "Sinh viên minh họa 09",
+      "gender": "MALE",
+      "password": "Demo-Rx_lmjC9PTDelrFV"
+    },
+    {
+      "id": "a96f44e1-72ee-4973-ab2d-8cc21c769826",
+      "profileId": "570d0963-953d-438c-965f-0b8edd73875a",
+      "role": "SV",
+      "identifier": "DEMO010",
+      "displayName": "Sinh viên minh họa 10",
+      "gender": "MALE",
+      "password": "Demo-XLsZ2cVPHRfRCviK"
+    },
+    {
+      "id": "39267b01-5093-4cba-b0b1-a3e4899adac1",
+      "profileId": "015e9d15-e060-4ead-bf9b-0d1173128503",
+      "role": "SV",
+      "identifier": "DEMO011",
+      "displayName": "Sinh viên minh họa 11",
+      "gender": "MALE",
+      "password": "Demo-iVnSuMWWf7oooxvF",
+      "roomId": "f3a4dcca-a7ba-408d-a22a-d658b05e31cb"
+    },
+    {
+      "id": "cd906b3e-ef27-45ac-abec-1d3f3d8f89b5",
+      "profileId": "c85131f7-16ac-4777-ab15-9f06c80314c3",
+      "role": "SV",
+      "identifier": "DEMO012",
+      "displayName": "Sinh viên minh họa 12",
+      "gender": "MALE",
+      "password": "Demo-LrVzAIGDNgV09Oq1",
+      "roomId": "d1d3cc2b-bd6e-42ef-b90e-ce9efc28c644"
+    },
+    {
+      "id": "cdbf4a19-6e49-4fb1-9598-e25cc1cd7cf5",
+      "profileId": "4a9c2537-2577-4e5f-9b54-9d2ab0b1540f",
+      "role": "SV",
+      "identifier": "DEMO013",
+      "displayName": "Sinh viên minh họa 13",
+      "gender": "MALE",
+      "password": "Demo-UcY80VPRsil1JjIP",
+      "roomId": "7fe60263-3e6b-4de5-957c-dfe0d772202c"
+    },
+    {
+      "id": "2fba6fa7-e567-4489-9dd6-57d1390e6356",
+      "profileId": "782d1944-9993-49d0-befb-c30d340005f0",
+      "role": "SV",
+      "identifier": "DEMO014",
+      "displayName": "Sinh viên minh họa 14",
+      "gender": "MALE",
+      "password": "Demo-w_kmKr19M9gc53L-",
+      "roomId": "a35ac223-8e6c-4561-9cb7-58b5a3497740"
+    },
+    {
+      "id": "d6eef2f0-29c6-452c-aa8b-4520d43b58c5",
+      "profileId": "129651fc-b285-4f86-9c4a-ed73f03ded22",
+      "role": "SV",
+      "identifier": "DEMO015",
+      "displayName": "Sinh viên minh họa 15",
+      "gender": "MALE",
+      "password": "Demo-HVX38jdY2gBW2apt",
+      "roomId": "bdd1ec14-c30f-4dc1-b815-9ffdf9a9d552"
+    },
+    {
+      "id": "cf106820-52a2-45d3-81fb-70b17aa59383",
+      "profileId": "6d4bfc9c-09b6-49b0-a078-2233c2bb698f",
+      "role": "SV",
+      "identifier": "DEMO016",
+      "displayName": "Sinh viên minh họa 16",
+      "gender": "MALE",
+      "password": "Demo-Gq08UhaGEGQcL4j6",
+      "roomId": "7fe60263-3e6b-4de5-957c-dfe0d772202c"
+    },
+    {
+      "id": "2c03acfc-998e-4ecb-9047-9b3fd78e663d",
+      "profileId": "06a730d2-70ec-4a85-9668-b53d3fcfd1d2",
+      "role": "SV",
+      "identifier": "DEMO017",
+      "displayName": "Sinh viên minh họa 17",
+      "gender": "MALE",
+      "password": "Demo-SIE8QrKMTJs7Wyqc",
+      "roomId": "d5c8b345-b369-43da-8766-6d7105023711"
+    },
+    {
+      "id": "d9a2b6b5-8c4f-4c1b-a8e9-2681d69445fc",
+      "profileId": "b5b6c59b-f1be-472c-aa5c-076ecebb816c",
+      "role": "SV",
+      "identifier": "DEMO018",
+      "displayName": "Sinh viên minh họa 18",
+      "gender": "MALE",
+      "password": "Demo-PPymk5CaqPcoxhU-",
+      "roomId": "6482f2e5-943c-458f-9d76-cde7e2169934"
+    },
+    {
+      "id": "17767f61-1a26-4d2a-8f3a-6f23ac879254",
+      "profileId": "8d2a12c5-1437-4aa4-b3ee-3a6870122ad9",
+      "role": "SV",
+      "identifier": "DEMO019",
+      "displayName": "Sinh viên minh họa 19",
+      "gender": "MALE",
+      "password": "Demo-3F1RDRBQUspM_sUv",
+      "roomId": "dc443d39-2342-4f5d-aba5-07e63845eae7"
+    },
+    {
+      "id": "93297505-a594-4e7d-8c81-a22e324373ec",
+      "profileId": "1fae782e-9fa7-4404-bda2-878d6e1766f0",
+      "role": "SV",
+      "identifier": "DEMO020",
+      "displayName": "Sinh viên minh họa 20",
+      "gender": "MALE",
+      "password": "Demo-yVKy2pKaLPVOTQV_"
+    },
+    {
+      "id": "9ce84d26-80bb-4b21-ac09-20da8cca5043",
+      "profileId": "31c3bc1a-4f85-44df-b820-99c699636005",
+      "role": "SV",
+      "identifier": "DEMO021",
+      "displayName": "Sinh viên minh họa 21",
+      "gender": "MALE",
+      "password": "Demo-EVU1elxxFlZRa6aE"
+    },
+    {
+      "id": "b64eef63-f35d-46a6-ba5d-525805338fea",
+      "profileId": "3dea7736-dc76-48da-9fa8-77d5eb2f70a6",
+      "role": "SV",
+      "identifier": "DEMO022",
+      "displayName": "Sinh viên minh họa 22",
+      "gender": "MALE",
+      "password": "Demo-0GJXsID-XzB3YZA9",
+      "roomId": "dc443d39-2342-4f5d-aba5-07e63845eae7"
+    },
+    {
+      "id": "5e371f1b-a46e-4f4e-af2c-943e5e6cc51b",
+      "profileId": "b7f764d4-9c48-4186-99e8-995121c55ef0",
+      "role": "SV",
+      "identifier": "DEMO023",
+      "displayName": "Sinh viên minh họa 23",
+      "gender": "MALE",
+      "password": "Demo-R67ReYguqyKayzss",
+      "roomId": "7eb9b716-58ab-4d2e-a2e6-c4cf4b48cca3"
+    },
+    {
+      "id": "efa306a6-63a0-4756-9ac4-8387be2cc4d0",
+      "profileId": "d4294ec1-9278-4c8f-998a-4c633b2b8773",
+      "role": "SV",
+      "identifier": "DEMO024",
+      "displayName": "Sinh viên minh họa 24",
+      "gender": "MALE",
+      "password": "Demo-QQn5nEhaM6QUpQyv",
+      "roomId": "6482f2e5-943c-458f-9d76-cde7e2169934"
+    },
+    {
+      "id": "6b5364ab-6371-46b9-ab6a-b1c22e02c27a",
+      "profileId": "dc6e0931-e0d2-47a6-ac0f-816536d48677",
+      "role": "SV",
+      "identifier": "DEMO025",
+      "displayName": "Sinh viên minh họa 25",
+      "gender": "MALE",
+      "password": "Demo-TLR_vM5DCOPOPCE2",
+      "roomId": "4fd21df2-2e57-45df-ad72-8532b938f02a"
+    },
+    {
+      "id": "ba9939df-c78c-4be6-9d4e-f5e74a86c5c0",
+      "profileId": "ba227e93-ecd9-4e4e-a0f6-a8398bfc1ab9",
+      "role": "SV",
+      "identifier": "DEMO026",
+      "displayName": "Sinh viên minh họa 26",
+      "gender": "FEMALE",
+      "password": "Demo-4CIZT48FDE5HunGU"
+    },
+    {
+      "id": "b58ad6e5-a898-4418-abf7-929735824777",
+      "profileId": "f714fb69-7c49-44ba-ac91-9795129422d5",
+      "role": "SV",
+      "identifier": "DEMO027",
+      "displayName": "Sinh viên minh họa 27",
+      "gender": "FEMALE",
+      "password": "Demo-XeIOsvMNyyquOXYl",
+      "roomId": "bc3c0657-84f6-4b9a-9041-d21bb04daf28"
+    },
+    {
+      "id": "8a7d849c-8390-4541-bd1f-e241f97e0be8",
+      "profileId": "821e2a58-ca18-4ad2-9d7f-98286a9cad7c",
+      "role": "SV",
+      "identifier": "DEMO028",
+      "displayName": "Sinh viên minh họa 28",
+      "gender": "FEMALE",
+      "password": "Demo-VTN5O92evsDM8ZcT",
+      "roomId": "6a563ea5-5020-48bc-bcc6-86f8159ed396"
+    },
+    {
+      "id": "ac3c3ffe-3fce-4b6c-9bbd-8449f956b8bf",
+      "profileId": "f7cac336-d391-43b2-a8c8-f54ab16636f4",
+      "role": "SV",
+      "identifier": "DEMO029",
+      "displayName": "Sinh viên minh họa 29",
+      "gender": "FEMALE",
+      "password": "Demo-hYYg-7tlvFV0RkXt",
+      "roomId": "31364c53-8c53-4b44-abd1-338cfe08a68b"
+    },
+    {
+      "id": "962f9c62-ef16-4395-952a-39a10e9d2d34",
+      "profileId": "1e39cdc4-d8c7-4410-a593-b4db4b81b761",
+      "role": "SV",
+      "identifier": "DEMO030",
+      "displayName": "Sinh viên minh họa 30",
+      "gender": "FEMALE",
+      "password": "Demo-JmruTsd5J1ghOYMQ"
+    },
+    {
+      "id": "f6fd2d11-6a5e-42b6-be6f-1681b77e611a",
+      "profileId": "4f46e3da-8d88-48b6-85a4-aaa0453253d6",
+      "role": "SV",
+      "identifier": "DEMO031",
+      "displayName": "Sinh viên minh họa 31",
+      "gender": "FEMALE",
+      "password": "Demo--DJz42ewY3kPSLMo",
+      "roomId": "e21c786c-9c11-4296-bd90-21446682ef1b"
+    },
+    {
+      "id": "31d7f811-adb4-4e38-a09c-c06983b9b4eb",
+      "profileId": "c2a7e935-e335-471e-a031-63a17ee129f6",
+      "role": "SV",
+      "identifier": "DEMO032",
+      "displayName": "Sinh viên minh họa 32",
+      "gender": "FEMALE",
+      "password": "Demo-bN7nCNHxW5O6ZsqL"
+    },
+    {
+      "id": "9c07094a-760f-4024-b449-b01478e8605b",
+      "profileId": "42aa0548-58a8-4674-a3ae-a218e95d57a1",
+      "role": "SV",
+      "identifier": "DEMO033",
+      "displayName": "Sinh viên minh họa 33",
+      "gender": "FEMALE",
+      "password": "Demo-PHE2rGreLaNRDVQr",
+      "roomId": "fedeab76-10f4-4a49-b946-163c07bff393"
+    },
+    {
+      "id": "b29081e0-031a-46e5-ad88-e51a3468ce4b",
+      "profileId": "5049fc3e-dca0-48fd-98e4-a65ae49b89df",
+      "role": "SV",
+      "identifier": "DEMO034",
+      "displayName": "Sinh viên minh họa 34",
+      "gender": "FEMALE",
+      "password": "Demo-A7hW8YppGcufcyaO",
+      "roomId": "fde1760b-c1ea-4930-b452-c93218e87e6d"
+    },
+    {
+      "id": "a08c9cf8-178f-4f89-90dd-8b59ac341822",
+      "profileId": "e0cb1751-8218-48b4-9331-cdfa9fc716cf",
+      "role": "SV",
+      "identifier": "DEMO035",
+      "displayName": "Sinh viên minh họa 35",
+      "gender": "FEMALE",
+      "password": "Demo-_SbblONgMbymetPQ",
+      "roomId": "fde1760b-c1ea-4930-b452-c93218e87e6d"
+    },
+    {
+      "id": "ec2e2c97-b919-43b2-b5f8-a05be015e436",
+      "profileId": "dfde7963-50b1-4499-b7d6-b73fbb63a966",
+      "role": "SV",
+      "identifier": "DEMO036",
+      "displayName": "Sinh viên minh họa 36",
+      "gender": "FEMALE",
+      "password": "Demo-0Xg7M3Cd_M1RKwrr",
+      "roomId": "bc3c0657-84f6-4b9a-9041-d21bb04daf28"
+    },
+    {
+      "id": "1e73fbec-e0a2-45b3-bf31-803db6c872b5",
+      "profileId": "b4928abf-839f-4d1c-bac3-20f84ad77739",
+      "role": "SV",
+      "identifier": "DEMO037",
+      "displayName": "Sinh viên minh họa 37",
+      "gender": "FEMALE",
+      "password": "Demo-mrl56LGhedK9Py5Z",
+      "roomId": "31364c53-8c53-4b44-abd1-338cfe08a68b"
+    },
+    {
+      "id": "73cc7c4c-41cc-42f8-a4d9-110819daa1e0",
+      "profileId": "b4a58d51-b1c7-4cc5-8ca2-efb28bb40e7d",
+      "role": "SV",
+      "identifier": "DEMO038",
+      "displayName": "Sinh viên minh họa 38",
+      "gender": "FEMALE",
+      "password": "Demo-adxUPMxMiwyTIvje",
+      "roomId": "0d129812-97a0-4650-b819-35edc75aa427"
+    },
+    {
+      "id": "9382f933-b82b-4dea-b7d8-790767f554cb",
+      "profileId": "977079c9-faa4-40fe-8f55-c8d3f6f7fe26",
+      "role": "SV",
+      "identifier": "DEMO039",
+      "displayName": "Sinh viên minh họa 39",
+      "gender": "FEMALE",
+      "password": "Demo-j377rjQADq8Ta7k3",
+      "roomId": "fedeab76-10f4-4a49-b946-163c07bff393"
+    },
+    {
+      "id": "ca4e329c-aaa2-4b7d-840d-c502bb0b9fc5",
+      "profileId": "d3895f26-d27d-41cd-99ba-83241fb810cf",
+      "role": "SV",
+      "identifier": "DEMO040",
+      "displayName": "Sinh viên minh họa 40",
+      "gender": "FEMALE",
+      "password": "Demo-Ez0clK-x2fNmHZu4",
+      "roomId": "6a563ea5-5020-48bc-bcc6-86f8159ed396"
+    },
+    {
+      "id": "6e451d74-635a-4e2e-95db-1d33d83cf80f",
+      "profileId": "7caf8d89-fad3-4827-8d53-927c0b5cf1ff",
+      "role": "SV",
+      "identifier": "DEMO041",
+      "displayName": "Sinh viên minh họa 41",
+      "gender": "FEMALE",
+      "password": "Demo-Iv8fRZbK2kHmJrMq"
+    },
+    {
+      "id": "054512c3-a701-40a9-aca9-e9c7faafab34",
+      "profileId": "59eb696f-9d3e-4d20-9832-ca3daca80b56",
+      "role": "SV",
+      "identifier": "DEMO042",
+      "displayName": "Sinh viên minh họa 42",
+      "gender": "FEMALE",
+      "password": "Demo-Whm637ILIy60l-46",
+      "roomId": "fedeab76-10f4-4a49-b946-163c07bff393"
+    },
+    {
+      "id": "0b5bc29b-5978-43a6-a499-021d5b3f1c52",
+      "profileId": "368b4de4-ba77-4726-92f9-339131744888",
+      "role": "SV",
+      "identifier": "DEMO043",
+      "displayName": "Sinh viên minh họa 43",
+      "gender": "FEMALE",
+      "password": "Demo-nKYFu0QI3tkm-R16",
+      "roomId": "e21c786c-9c11-4296-bd90-21446682ef1b"
+    },
+    {
+      "id": "789ccf7a-ac18-4f1e-8e2f-2b15241f44a9",
+      "profileId": "2e0ab30e-d9a4-4fa4-9993-fa83d7771ca6",
+      "role": "SV",
+      "identifier": "DEMO044",
+      "displayName": "Sinh viên minh họa 44",
+      "gender": "FEMALE",
+      "password": "Demo-2sjs5kPUvvObEygq",
+      "roomId": "0d129812-97a0-4650-b819-35edc75aa427"
+    },
+    {
+      "id": "49d77463-73fd-4002-a73f-5922be2bb4db",
+      "profileId": "be351f28-9898-4042-9287-e4f0312df899",
+      "role": "SV",
+      "identifier": "DEMO045",
+      "displayName": "Sinh viên minh họa 45",
+      "gender": "FEMALE",
+      "password": "Demo-UATeO14YZYQoc2lv",
+      "roomId": "63264fd8-02a1-4cb9-87a1-ca26d741c9b2"
+    },
+    {
+      "id": "29a49edc-1002-47d7-963c-ce4c7a9af385",
+      "profileId": "aa429b05-e842-4c01-be7f-43aa8781ee9f",
+      "role": "SV",
+      "identifier": "DEMO046",
+      "displayName": "Sinh viên minh họa 46",
+      "gender": "FEMALE",
+      "password": "Demo-ztes-YpiZoVax8sK"
+    },
+    {
+      "id": "bdc740f6-ac61-4ded-9f11-ec55879aa7a0",
+      "profileId": "c579a137-139b-4d9c-97aa-3fcab546d70a",
+      "role": "SV",
+      "identifier": "DEMO047",
+      "displayName": "Sinh viên minh họa 47",
+      "gender": "FEMALE",
+      "password": "Demo-lfg-qRsfdSKkkZQq",
+      "roomId": "0d129812-97a0-4650-b819-35edc75aa427"
+    },
+    {
+      "id": "fc30093c-8eab-444b-97fe-f2892ed42ac4",
+      "profileId": "36df7549-4c7c-4ff5-8013-1e30c0d1055f",
+      "role": "SV",
+      "identifier": "DEMO048",
+      "displayName": "Sinh viên minh họa 48",
+      "gender": "FEMALE",
+      "password": "Demo-PB9u5tempgRNCGua",
+      "roomId": "769ac12c-0445-4c55-9568-68d64f8644ba"
+    },
+    {
+      "id": "70824472-44ed-4fc6-bd0f-53310d048dd5",
+      "profileId": "31ae5a6f-3037-47e9-9fa1-9dadec72d56c",
+      "role": "SV",
+      "identifier": "DEMO049",
+      "displayName": "Sinh viên minh họa 49",
+      "gender": "FEMALE",
+      "password": "Demo-IZWSFJ1hP0oCIiHC",
+      "roomId": "e21c786c-9c11-4296-bd90-21446682ef1b"
+    },
+    {
+      "id": "35389dec-1de7-4b8a-93c2-530b7eb352a1",
+      "profileId": "d74e6819-e5d8-4b3e-a0e4-dd505ad3b949",
+      "role": "SV",
+      "identifier": "DEMO050",
+      "displayName": "Sinh viên minh họa 50",
+      "gender": "FEMALE",
+      "password": "Demo-rFifV1-lgRxtajYi",
+      "roomId": "769ac12c-0445-4c55-9568-68d64f8644ba"
+    }
+  ],
+  "rooms": [
+    {
+      "id": "d5c8b345-b369-43da-8766-6d7105023711",
+      "code": "I101",
+      "gender": "MALE",
+      "capacity": 6,
+      "feeVnd": "1000000"
+    },
+    {
+      "id": "f3a4dcca-a7ba-408d-a22a-d658b05e31cb",
+      "code": "I102",
+      "gender": "MALE",
+      "capacity": 6,
+      "feeVnd": "1000000"
+    },
+    {
+      "id": "bdd1ec14-c30f-4dc1-b815-9ffdf9a9d552",
+      "code": "I103",
+      "gender": "MALE",
+      "capacity": 6,
+      "feeVnd": "1000000"
+    },
+    {
+      "id": "dc443d39-2342-4f5d-aba5-07e63845eae7",
+      "code": "I104",
+      "gender": "MALE",
+      "capacity": 6,
+      "feeVnd": "1000000"
+    },
+    {
+      "id": "4fd21df2-2e57-45df-ad72-8532b938f02a",
+      "code": "I105",
+      "gender": "MALE",
+      "capacity": 6,
+      "feeVnd": "1000000"
+    },
+    {
+      "id": "a35ac223-8e6c-4561-9cb7-58b5a3497740",
+      "code": "I106",
+      "gender": "MALE",
+      "capacity": 6,
+      "feeVnd": "1000000"
+    },
+    {
+      "id": "d1d3cc2b-bd6e-42ef-b90e-ce9efc28c644",
+      "code": "I107",
+      "gender": "MALE",
+      "capacity": 6,
+      "feeVnd": "1000000"
+    },
+    {
+      "id": "6482f2e5-943c-458f-9d76-cde7e2169934",
+      "code": "I108",
+      "gender": "MALE",
+      "capacity": 6,
+      "feeVnd": "1000000"
+    },
+    {
+      "id": "7fe60263-3e6b-4de5-957c-dfe0d772202c",
+      "code": "I109",
+      "gender": "MALE",
+      "capacity": 6,
+      "feeVnd": "1000000"
+    },
+    {
+      "id": "7eb9b716-58ab-4d2e-a2e6-c4cf4b48cca3",
+      "code": "I110",
+      "gender": "MALE",
+      "capacity": 6,
+      "feeVnd": "1000000"
+    },
+    {
+      "id": "cc31c2f6-e438-4de6-aee6-cc12f92032d1",
+      "code": "I111",
+      "gender": "FEMALE",
+      "capacity": 6,
+      "feeVnd": "1000000"
+    },
+    {
+      "id": "0d129812-97a0-4650-b819-35edc75aa427",
+      "code": "I112",
+      "gender": "FEMALE",
+      "capacity": 6,
+      "feeVnd": "1000000"
+    },
+    {
+      "id": "63264fd8-02a1-4cb9-87a1-ca26d741c9b2",
+      "code": "I113",
+      "gender": "FEMALE",
+      "capacity": 6,
+      "feeVnd": "1000000"
+    },
+    {
+      "id": "fde1760b-c1ea-4930-b452-c93218e87e6d",
+      "code": "I114",
+      "gender": "FEMALE",
+      "capacity": 6,
+      "feeVnd": "1000000"
+    },
+    {
+      "id": "bc3c0657-84f6-4b9a-9041-d21bb04daf28",
+      "code": "I115",
+      "gender": "FEMALE",
+      "capacity": 6,
+      "feeVnd": "1000000"
+    },
+    {
+      "id": "31364c53-8c53-4b44-abd1-338cfe08a68b",
+      "code": "I116",
+      "gender": "FEMALE",
+      "capacity": 6,
+      "feeVnd": "1000000"
+    },
+    {
+      "id": "fedeab76-10f4-4a49-b946-163c07bff393",
+      "code": "I117",
+      "gender": "FEMALE",
+      "capacity": 6,
+      "feeVnd": "1000000"
+    },
+    {
+      "id": "769ac12c-0445-4c55-9568-68d64f8644ba",
+      "code": "I118",
+      "gender": "FEMALE",
+      "capacity": 6,
+      "feeVnd": "1000000"
+    },
+    {
+      "id": "e21c786c-9c11-4296-bd90-21446682ef1b",
+      "code": "I119",
+      "gender": "FEMALE",
+      "capacity": 6,
+      "feeVnd": "1000000"
+    },
+    {
+      "id": "6a563ea5-5020-48bc-bcc6-86f8159ed396",
+      "code": "I120",
+      "gender": "FEMALE",
+      "capacity": 6,
+      "feeVnd": "1000000"
+    }
+  ]
+}
