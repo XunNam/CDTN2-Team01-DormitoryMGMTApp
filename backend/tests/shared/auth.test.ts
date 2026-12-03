@@ -7,6 +7,26 @@ import { createApp } from '../../src/app.js';
 import * as validation from '../../src/shared/auth/validation.js';
 import { SafeSessionStore } from '../../src/shared/auth/session-store.js';
 
+test('Short demo passwords are accepted only for explicit demo staff pairs', () => {
+  const previous = process.env.DEMO_MODE;
+  try {
+    delete process.env.DEMO_MODE;
+    assert.throws(() => validation.login({}, { accountType: 'STAFF', identifier: 'admin', password: 'admin' }));
+    process.env.DEMO_MODE = 'true';
+    for (const identifier of ['admin', 'bql']) {
+      assert.equal(validation.login({}, { accountType: 'STAFF', identifier, password: identifier }).identifier, identifier);
+      assert.throws(() => validation.login({}, { accountType: 'STUDENT', identifier, password: identifier }));
+    }
+    assert.throws(() => validation.login({}, { accountType: 'STAFF', identifier: 'other', password: 'admin' }));
+    assert.throws(() => validation.login({}, { accountType: 'STAFF', identifier: 'admin', password: 'bql' }));
+    assert.throws(() => validation.changePassword({}, { currentPassword: '12345678', newPassword: 'admin' }));
+    assert.equal(validation.changePassword({}, { currentPassword: 'admin', newPassword: '12345678' }).newPassword, '12345678');
+  } finally {
+    if (previous === undefined) delete process.env.DEMO_MODE;
+    else process.env.DEMO_MODE = previous;
+  }
+});
+
 test('Auth password boundaries use Unicode code points without trimming and reject unknown keys',()=>{
   const password='😀'.repeat(128);
   assert.equal(validation.login({}, {accountType:'STUDENT',identifier:' sv001 ',password}).password,password);

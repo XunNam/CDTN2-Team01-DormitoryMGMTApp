@@ -12,9 +12,12 @@ export function validateLogin(input: LoginInput): FieldErrors {
     errors.identifier = "Mã đăng nhập không được vượt quá 50 ký tự.";
   }
   const passwordLength = [...input.password].length;
+  const identifier = input.identifier.trim().toLowerCase();
+  const demo = process.env.NEXT_PUBLIC_DEMO_MODE === 'true' && input.accountType === 'STAFF'
+    && ((identifier === 'admin' && input.password === 'admin') || (identifier === 'bql' && input.password === 'bql'));
   if (passwordLength === 0) {
     errors.password = "Vui lòng nhập mật khẩu.";
-  } else if (passwordLength < 8 || passwordLength > 128) {
+  } else if ((!demo && passwordLength < 8) || passwordLength > 128) {
     errors.password = "Mật khẩu cần từ 8 đến 128 ký tự.";
   }
   return errors;

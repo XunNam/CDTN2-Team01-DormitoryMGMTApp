@@ -1,10 +1,30 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { validateLogin } from "../src/lib/auth/validation.ts";
+import { validatePasswordChange } from "../src/lib/admin/validation.ts";
 import { AuthError } from "../src/lib/auth/client.ts";
 import { getAuthNotice, getServerFieldErrors } from "../src/lib/auth/notices.ts";
 
 const valid = { accountType: "STUDENT" as const, identifier: "SV001", password: "FakeOnly#2026" };
+
+test("short demo passwords require demo mode and exact staff credentials", () => {
+  const previous = process.env.NEXT_PUBLIC_DEMO_MODE;
+  try {
+    delete process.env.NEXT_PUBLIC_DEMO_MODE;
+    assert.ok(validateLogin({ accountType: "STAFF", identifier: "admin", password: "admin" }).password);
+    process.env.NEXT_PUBLIC_DEMO_MODE = "true";
+    for (const identifier of ["admin", "bql"]) {
+      assert.deepEqual(validateLogin({ accountType: "STAFF", identifier, password: identifier }), {});
+      assert.ok(validateLogin({ accountType: "STUDENT", identifier, password: identifier }).password);
+    }
+    assert.ok(validateLogin({ accountType: "STAFF", identifier: "other", password: "admin" }).password);
+    assert.deepEqual(validatePasswordChange("admin", "12345678", "12345678"), {});
+    assert.ok(validatePasswordChange("admin", "bql", "bql").newPassword);
+  } finally {
+    if (previous === undefined) delete process.env.NEXT_PUBLIC_DEMO_MODE;
+    else process.env.NEXT_PUBLIC_DEMO_MODE = previous;
+  }
+});
 
 test("requires both fields and counts identifier after trim", () => {
   assert.deepEqual(validateLogin({ ...valid, identifier: "   ", password: "" }), {

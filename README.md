@@ -49,11 +49,11 @@ Lần đầu có thể mất vài phút để tải image, thư viện và font.
 
 | Vai trò | Nhóm đăng nhập | Tên đăng nhập / MSSV |
 |---|---|---|
-| ADMIN | Nhân sự | `demo.admin` |
-| BQL | Nhân sự | `demo.bql` |
-| Sinh viên | Sinh viên | `DEMO001` đến `DEMO050` |
+| ADMIN | Nhân sự | `admin` |
+| BQL | Nhân sự | `bql` |
+| Sinh viên | Sinh viên | Tên không dấu, viết liền từ họ tên (ví dụ `nguyenvana`) |
 
-Mỗi tài khoản có mật khẩu ngẫu nhiên riêng. Mở **`demo-output/accounts.csv`** trên máy đang chạy để xem mật khẩu và phòng ban đầu. File này được tạo tự động, không có trên GitHub. Mỗi môi trường dựng mới có bộ mật khẩu riêng.
+ADMIN dùng `admin` / `admin`, tên hiển thị Admin. BQL dùng `bql` / `bql`, tên hiển thị BQL. Sinh viên có họ tên tiếng Việt được sinh ngẫu nhiên, tên đăng nhập không dấu viết liền và không trùng nhau. Mật khẩu sinh viên ngẫu nhiên riêng. Mở **`demo-output/accounts.csv`** trên máy đang chạy để xem mật khẩu và phòng ban đầu. File này được tạo tự động, không có trên GitHub. Mỗi môi trường dựng mới có bộ tên và mật khẩu sinh viên riêng.
 
 Bộ demo có 20 phòng tòa I, mỗi phòng 6 chỗ. Có 40 sinh viên được xếp phòng ngẫu nhiên phù hợp giới tính và 10 sinh viên chưa có đơn đăng ký để thực hiện demo. Trong CSV, tìm trạng thái **Chưa đăng ký** để chọn tài khoản gửi đơn. Kỳ đăng ký đang mở, 40 hồ sơ ở trạng thái đã xếp phòng để tiếp tục demo nhận phòng và thu phí.
 

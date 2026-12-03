@@ -23,7 +23,7 @@ export function validateCreate(input: AccountCreate): FormErrors {
 }
 export function validatePasswordChange(current: string, next: string, repeat: string): FormErrors {
   const errors: FormErrors = {};
-  const oldError = passwordError(current), newError = passwordError(next);
+  const oldError = process.env.NEXT_PUBLIC_DEMO_MODE === 'true' && ['admin', 'bql'].includes(current) ? undefined : passwordError(current), newError = passwordError(next);
   if (oldError) errors.currentPassword = oldError;
   if (newError) errors.newPassword = newError;
   else if (current === next) errors.newPassword = "Mật khẩu mới phải khác mật khẩu hiện tại.";

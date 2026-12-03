@@ -3,8 +3,13 @@ import { AppError } from '../http/errors.js';
 
 const password = z.string().refine(v => [...v].length >= 8 && [...v].length <= 128);
 const loginSchema = z.strictObject({ accountType: z.enum(['STUDENT', 'STAFF']),
-  identifier: z.string().trim().refine(v => [...v].length >= 1 && [...v].length <= 50), password });
-const changeSchema = z.strictObject({ currentPassword: password, newPassword: password });
+  identifier: z.string().trim().refine(v => [...v].length >= 1 && [...v].length <= 50), password: z.string().max(256) }).refine(input => {
+    const identifier = input.identifier.toLowerCase();
+    const demo = process.env.DEMO_MODE === 'true' && input.accountType === 'STAFF'
+      && ((identifier === 'admin' && input.password === 'admin') || (identifier === 'bql' && input.password === 'bql'));
+    return demo || password.safeParse(input.password).success;
+  });
+const changeSchema = z.strictObject({ currentPassword: z.string().refine(value => password.safeParse(value).success || (process.env.DEMO_MODE === 'true' && ['admin', 'bql'].includes(value))), newPassword: password });
 function parse<T>(schema: z.ZodType<T>, value: unknown): T {
   const result = schema.safeParse(value);
   if (!result.success) throw new AppError(422, 'VALIDATION_ERROR', 'Dữ liệu yêu cầu không hợp lệ.');

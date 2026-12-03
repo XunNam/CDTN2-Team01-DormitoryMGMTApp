@@ -8,6 +8,7 @@ import { initializeDatabase } from '../../../tools/demo-init.mjs';
 import { createApp } from '../../../dist/src/app.js';
 
 test('demo initializes atomically, retains changes, protects foreign data and authenticates every account', { timeout: 180000 }, async () => {
+  process.env.DEMO_MODE = 'true';
   assert.ok(process.env.TEST_DATABASE_URL, 'Use a dedicated PostgreSQL test namespace');
   const url = new URL(process.env.TEST_DATABASE_URL);
   const setup = new pg.Client({ connectionString: url.toString() });

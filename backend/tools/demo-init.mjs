@@ -62,8 +62,18 @@ export async function run() {
     await writeFile(csv, accountsCsv(manifest), { mode: 0o600 });
     await rename(csv, resolve(output, 'accounts.csv'));
     try {
-      await createOnce(resolve(output, 'runtime.json'), JSON.stringify({ sessionSecret: randomBytes(48).toString('hex') }));
-    } catch (error) { if (error.code !== 'EEXIST') throw error; }
+      await createOnce(resolve(output, 'runtime.json'), JSON.stringify({ version: 2, sessionSecret: randomBytes(48).toString('hex') }));
+    } catch (error) {
+      if (error.code !== 'EEXIST') throw error;
+      const runtimePath = resolve(output, 'runtime.json');
+      const runtime = JSON.parse(await readFile(runtimePath, 'utf8'));
+      if (runtime.version !== 2) {
+        // Older runtime files were accidentally published. Rotate once, without touching business data.
+        const temporary = `${runtimePath}.${randomBytes(8).toString('hex')}.tmp`;
+        await writeFile(temporary, JSON.stringify({ version: 2, sessionSecret: randomBytes(48).toString('hex') }), { mode: 0o600 });
+        await rename(temporary, runtimePath);
+      }
+    }
     console.log(result.seeded ? 'Demo initialized: 52 accounts, 20 rooms, 40 allocations, 10 unregistered students.'
       : 'Existing demo retained. Initial credential list exported.');
   } finally { await client.end(); }

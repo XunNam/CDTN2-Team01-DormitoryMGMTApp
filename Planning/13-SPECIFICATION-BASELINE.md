@@ -48,3 +48,7 @@ Không thay SRS PDF. Không coi health/compile/static checks là kiểm chứng 
 ## Cập nhật môi trường ngày 13/11/2026
 
 **OWNER_CONFIRMED:** chủ dự án yêu cầu chuyển dự án sang Node.js 26 trên máy mới và điều chỉnh dependency nếu có lỗi tương thích. Cập nhật engines của root/backend/frontend thành >=26 <27, backend/.node-version thành 26.13.1 và packageManager backend thành npm@11.20.0 theo phiên bản đã cài. Quyết định này thay yêu cầu Node 24 trong DEC-023 và các hướng dẫn cũ. Không thay framework, API, schema hoặc phân công kiểm thử. Kết quả kiểm chứng và phần còn chờ ghi tại Coordination/tasks/ENV-NODE26-20261113/progress.md.
+
+## Demo tên sinh viên ngày 03/12/2026
+
+OWNER_CONFIRMED: chủ dự án yêu cầu sinh họ tên tiếng Việt ngẫu nhiên, tên đăng nhập từ tên không dấu viết liền, ADMIN admin/Admin/admin và BQL bql/BQL/bql. Giữ một lệnh Compose sau clone, cho phép commit/push trực tiếp main. DELEGATED_SELECTION: ngoại lệ mật khẩu ngắn chỉ cho login demo nhân sự đúng cặp tài khoản khi bật DEMO_MODE, không đổi chính sách cấp/đổi mật khẩu. SV dùng mã sinh viên hiện có, chuẩn hóa viết hoa ở DB, nhận đầu vào viết thường. Không thêm cột username hoặc đổi schema. Manifest v2 tạo mới, vẫn đọc v1 để giữ dữ liệu cũ.

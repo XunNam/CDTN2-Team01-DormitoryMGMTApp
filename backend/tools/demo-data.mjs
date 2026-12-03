@@ -1,7 +1,7 @@
 import { randomBytes, randomInt, randomUUID } from 'node:crypto';
 import argon2 from 'argon2';
 
-export const demoVersion = 1;
+export const demoVersion = 2;
 export const passwordOptions = { type: argon2.argon2id, memoryCost: 65536, timeCost: 3, parallelism: 1, hashLength: 64 };
 const tables = ['student_profiles', 'student_accounts', 'staff_accounts', 'buildings', 'rooms',
   'applications', 'residence_records', 'room_fee_receipts', 'sessions'];
@@ -21,9 +21,22 @@ export function createManifest() {
     role, identifier, displayName, gender,
     password: `Demo-${randomBytes(12).toString('base64url')}`,
   });
-  const students = Array.from({ length: 50 }, (_, i) => account('SV',
-    `DEMO${String(i + 1).padStart(3, '0')}`, `Sinh viên minh họa ${String(i + 1).padStart(2, '0')}`,
-    i < 25 ? 'MALE' : 'FEMALE'));
+  const surnames = ['Nguyễn', 'Trần', 'Lê', 'Phạm', 'Hoàng', 'Huỳnh', 'Phan', 'Vũ', 'Võ', 'Đặng', 'Bùi', 'Đỗ'];
+  const maleNames = ['Minh', 'Huy', 'Khang', 'Bảo', 'Long', 'Khôi', 'Phong', 'Duy', 'Đạt', 'Quân', 'Kiên', 'Tuấn'];
+  const femaleNames = ['Linh', 'Trang', 'Ngọc', 'Mai', 'Thảo', 'Hương', 'Hà', 'Yến', 'Vy', 'Như', 'Quỳnh', 'Chi'];
+  const pick = values => values[randomInt(values.length)];
+  const used = new Set(['admin', 'bql']);
+  const students = Array.from({ length: 50 }, (_, i) => {
+    const gender = i < 25 ? 'MALE' : 'FEMALE';
+    let name, username;
+    do {
+      name = [pick(surnames), pick(gender === 'MALE' ? ['Văn', 'Đức', 'Quốc', 'Gia', 'Hoàng', 'Hữu'] : ['Thị', 'Ngọc', 'Thu', 'Thanh', 'Bảo', 'Diệu']),
+        pick(gender === 'MALE' ? maleNames : femaleNames)].join(' ');
+      username = name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[đĐ]/g, 'd').replace(/\s/g, '').toLowerCase();
+    } while (used.has(username));
+    used.add(username);
+    return account('SV', username, name, gender);
+  });
   const rooms = Array.from({ length: 20 }, (_, i) => ({
     id: randomUUID(), code: `I${String(101 + i)}`, gender: i < 10 ? 'MALE' : 'FEMALE',
     capacity: 6, feeVnd: '1000000',
@@ -35,12 +48,12 @@ export function createManifest() {
     selected.forEach((student, i) => { student.roomId = spaces[i].id; });
   }
   return { version: demoVersion, createdAt: new Date().toISOString(), buildingId: randomUUID(),
-    accounts: [account('ADMIN', 'demo.admin', 'Quản trị viên minh họa'),
-      account('BQL', 'demo.bql', 'Ban quản lý minh họa'), ...students], rooms };
+    accounts: [{ ...account('ADMIN', 'admin', 'Admin'), password: 'admin' },
+      { ...account('BQL', 'bql', 'BQL'), password: 'bql' }, ...students], rooms };
 }
 
 export function validateManifest(manifest) {
-  if (manifest?.version !== demoVersion || manifest.accounts?.length !== 52 || manifest.rooms?.length !== 20) {
+  if (![1, demoVersion].includes(manifest?.version) || manifest.accounts?.length !== 52 || manifest.rooms?.length !== 20) {
     throw new Error('Invalid demo manifest. Restore the original demo-output directory.');
   }
   const students = manifest.accounts.filter(a => a.role === 'SV');
@@ -56,7 +69,9 @@ export function validateManifest(manifest) {
     if (students.filter(a => a.roomId === room.id).length > room.capacity) throw new Error('Demo room over capacity');
   }
   for (const account of manifest.accounts) {
-    if (typeof account.password !== 'string' || account.password.length < 8 || account.password.length > 128) {
+    const demoStaff = manifest.version === 2 && ((account.role === 'ADMIN' && account.identifier === 'admin' && account.password === 'admin')
+      || (account.role === 'BQL' && account.identifier === 'bql' && account.password === 'bql'));
+    if (typeof account.password !== 'string' || (!demoStaff && account.password.length < 8) || account.password.length > 128) {
       throw new Error('Invalid demo password');
     }
   }
@@ -85,7 +100,7 @@ export async function seedDemo(client, manifest) {
     if (account.role === 'SV') {
       await client.query(`INSERT INTO student_profiles(id,student_code,full_name,gender,class_name,faculty)
         VALUES($1,$2,$3,$4,'DEMO-01','Khoa minh họa')`,
-      [account.profileId, account.identifier, account.displayName, account.gender]);
+      [account.profileId, account.identifier.toUpperCase(), account.displayName, account.gender]);
       await client.query('INSERT INTO student_accounts(id,student_id,password_hash) VALUES($1,$2,$3)',
         [account.id, account.profileId, hash]);
     } else {

@@ -12,10 +12,10 @@ Mở http://localhost:3000/login. Sau bước clone, chỉ có một lệnh kh�
 
 Sau khi init thành công, mở `demo-output/accounts.csv` bằng Excel hoặc trình soạn thảo. CSV có đủ loại đăng nhập, vai trò, tên đăng nhập/MSSV, mật khẩu demo ban đầu, tên minh họa, giới tính, phòng và trạng thái ban đầu.
 
-- ADMIN: `demo.admin`, chọn nhóm Nhân sự trên trang đăng nhập.
-- BQL: `demo.bql`, chọn nhóm Nhân sự.
-- Sinh viên: `DEMO001` đến `DEMO050`, chọn nhóm Sinh viên.
-- Mật khẩu ngẫu nhiên riêng từng tài khoản, xem trong CSV. Không có mật khẩu mặc định dùng chung.
+- ADMIN: `admin`, chọn nhóm Nhân sự trên trang đăng nhập.
+- BQL: `bql`, chọn nhóm Nhân sự.
+- Sinh viên: Tên không dấu, viết liền từ họ tên (ví dụ `nguyenvana`), chọn nhóm Sinh viên.
+- ADMIN: mật khẩu `admin`, tên hiển thị Admin. BQL: mật khẩu `bql`, tên hiển thị BQL. Sinh viên: mật khẩu ngẫu nhiên riêng, tra CSV.
 - Tòa I có 20 phòng I101 đến I120, mỗi phòng 6 chỗ, phí minh họa 1.000.000 đồng. I101–I110 dành cho nam, I111–I120 dành cho nữ.
 - 50 hồ sơ giả, gồm 25 nam và 25 nữ. Chọn ngẫu nhiên 20 nam và 20 nữ để tạo đơn đã duyệt và hồ sơ ALLOCATED trong phòng phù hợp. 10 sinh viên còn lại chưa có đơn hoặc hồ sơ lưu trú, xem dòng “Chưa đăng ký” trong CSV để demo gửi đơn.
 - Kỳ đăng ký mở. Chưa nhận phòng và chưa có phiếu thu, thuận tiện demo các thao tác tiếp theo.
@@ -35,7 +35,7 @@ Giữ cùng nhau volume DB và thư mục `demo-output`. `manifest.json` lưu b�
 
 DB Docker độc lập với PostgreSQL local và bộ Docker của bản Restore. Không công khai cổng DB/backend ra host. Bộ này chỉ phục vụ demo HTTP cục bộ, frontend mở tại loopback. Backend chạy bản đã biên dịch với cấu hình cookie HTTP local, không phải cấu hình Cloud production. Để đưa lên Cloud cần cấu hình HTTPS, origin, proxy, secure cookie và thông tin DB riêng.
 
-Mật khẩu DB trong Compose là giá trị minh họa công khai, chỉ dùng cho DB Docker riêng không mở cổng. Đây không phải mật khẩu PostgreSQL cá nhân hoặc API key. Mật khẩu 52 tài khoản ứng dụng và khóa phiên được sinh ngẫu nhiên trên máy chạy, không có trong source. Mỗi máy dựng mới sẽ có bộ mật khẩu riêng. Chỉ `.gitkeep` của thư mục demo-output được đưa vào Git.
+Mật khẩu DB trong Compose là giá trị minh họa công khai, chỉ dùng cho DB Docker riêng không mở cổng. Đây không phải mật khẩu PostgreSQL cá nhân hoặc API key. Mật khẩu sinh viên và khóa phiên được sinh ngẫu nhiên trên máy chạy. ADMIN admin/admin và BQL bql/bql là tài khoản demo công khai theo yêu cầu chủ dự án. Mỗi máy dựng mới có bộ tên và mật khẩu sinh viên riêng. Chỉ `.gitkeep` của thư mục demo-output được đưa vào Git.
 
 ## Kiểm tra khi lỗi
 
@@ -51,3 +51,5 @@ Init chỉ chạy sau khi DB healthy. Backend chờ init thành công. Frontend 
 Kết quả chạy từ source sạch của repo chính, kiểm tra đăng nhập và giữ dữ liệu sau khi chạy lại được ghi tại [checkpoint](Coordination/tasks/DOCKER-MAIN-20261202/progress.md). Không suy ra kết quả kiểm chứng repo chính chỉ từ bản Restore.
 
 Đã kiểm build/khởi động từ tập source không kèm .env, node_modules hoặc credential cũ. Tự tạo đầy đủ dữ liệu demo, 52/52 tài khoản đăng nhập qua proxy production, form Edge cho ba role đạt. Sau down/up dữ liệu và mật khẩu giữ nguyên. Rà soát secret và lịch sử Git local xem [SECURITY.md](SECURITY.md).
+
+Bộ demo phiên bản 2 dùng tên sinh viên giả sinh ngẫu nhiên. Tên đăng nhập được chuyển không dấu, bỏ khoảng trắng, viết thường. Khi lưu vào trường mã sinh viên hiện có, backend chuẩn hóa viết hoa theo contract. Có thể nhập tên viết thường trong CSV để đăng nhập. Hai mật khẩu ngắn admin/bql chỉ được chấp nhận khi bật chế độ demo cho đúng tài khoản nhân sự tương ứng. Cấp tài khoản và đổi mật khẩu vẫn theo chuẩn chung. Bộ dữ liệu cũ được giữ nguyên khi chạy lại, không tự đổi tài khoản hoặc reset DB. Máy clone mới với DB trống tự nhận bộ demo mới bằng lệnh Compose như trên.

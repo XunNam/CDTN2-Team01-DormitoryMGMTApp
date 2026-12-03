@@ -31,3 +31,6 @@ designs/**/.artifact-server.log
 .netrc
 .aws/
 .ssh/
+
+/demo-output/*
+!/demo-output/.gitkeep
