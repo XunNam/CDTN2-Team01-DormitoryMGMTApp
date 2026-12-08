@@ -93,6 +93,30 @@ Hai lệnh này cần Node 26/npm >=11 tương thích, server đủ RAM để ch
 
 ## Kiểm tra dịch vụ đang chạy
 
+### Đăng nhập đứng ở bước kiểm tra phiên sau khi nâng cấp
+
+Nếu Console báo `Incompatible React versions` với hai mã canary khác nhau, JavaScript chưa khởi tạo được nên nút còn ở trạng thái kiểm tra phiên. Đây không phải bằng chứng backend đang kiểm tra phiên quá lâu. Next.js đóng gói cặp React/React DOM nội bộ cho App Router, vì vậy không tự đổi React của dự án sang một bản canary để chạy theo thông báo trong trình duyệt.
+
+Sau khi cập nhật source và lockfile trên server, dừng `npm run dev` bằng Ctrl+C rồi chạy tại gốc dự án:
+
+```bash
+git pull --ff-only
+npm --prefix frontend ci
+npm run dev
+```
+
+Chỉ tiếp tục khi bước trước thành công. Bước predev tự kiểm tra cặp React/React DOM của ứng dụng và cặp nội bộ Next.js. Khi bộ runtime thay đổi hoặc chưa có dấu xác nhận, tự làm mới `frontend/.next/dev` để tránh dùng các chunk cũ. Cache production, .env và database được giữ nguyên. Nếu thư viện cài không đồng bộ, bước kiểm tra dừng và yêu cầu npm ci. Nếu có Next dev khác đang chạy và giữ lock, dừng tiến trình đó trước.
+
+Sau khi server khởi động lại, tải lại trình duyệt bằng Ctrl+Shift+R hoặc dùng cửa sổ riêng tư. Nếu vẫn thấy hai mã canary khác nhau, kiểm tra Network của các request `/_next/`, tắt cache trong DevTools và kiểm tra cache Cloudflare cho hostname này. Nếu đã có quy tắc cache toàn bộ, đặt bypass cho tài nguyên dev và xóa cache cũ của hostname hoặc các URL `/_next/` bị ảnh hưởng. Không cần xóa dữ liệu PostgreSQL.
+
+Lỗi tải `static.cloudflareinsights.com/beacon.min.js` liên quan beacon phân tích của Cloudflare. Nó không phải cùng lỗi với phiên bản React không tương thích. Có thể kiểm tra luồng đăng nhập dev bằng Playwright khi máy có trình duyệt hỗ trợ:
+
+```bash
+PLAYWRIGHT_DEV=true npm --prefix frontend run test:e2e -- e2e/login-startup.spec.ts
+```
+
+### Các lệnh trạng thái
+
 Dự án có lệnh `db:check` và endpoint backend `/health`. Chưa có script tổng hợp trạng thái toàn bộ dịch vụ. Khi `npm run dev` đang chạy ở một terminal, mở terminal khác tại gốc dự án:
 
 ```bash

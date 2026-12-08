@@ -1,4 +1,5 @@
 import { defineConfig } from "@playwright/test";
+const dev = process.env.PLAYWRIGHT_DEV === "true";
 
 export default defineConfig({
   testDir: "./e2e",
@@ -17,10 +18,10 @@ export default defineConfig({
     ...(process.env.PLAYWRIGHT_CHANNEL ? { channel: process.env.PLAYWRIGHT_CHANNEL } : {}),
   },
   webServer: {
-    command: "npm run start -- --port 3100",
+    command: dev ? "npm run dev -- --port 3100" : "npm run start -- --port 3100",
     url: "http://127.0.0.1:3100",
     reuseExistingServer: false,
-    timeout: 60_000,
+    timeout: dev ? 120_000 : 60_000,
     stdout: "ignore",
     stderr: "pipe",
   },

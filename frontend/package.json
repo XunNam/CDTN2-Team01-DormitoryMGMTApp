@@ -8,12 +8,13 @@
     "npm": ">=11"
   },
   "scripts": {
+    "predev": "node tools/prepare-dev.mjs",
     "dev": "next dev --hostname 127.0.0.1 --port 3000",
     "build": "next build",
     "start": "next start --hostname 127.0.0.1 --port 3000",
     "lint": "eslint",
     "typecheck": "next typegen && tsc --noEmit",
-    "test": "node --test --experimental-strip-types tests/auth-client.test.ts tests/validation.test.ts tests/admin-client.test.ts tests/admin-validation.test.ts tests/management-client.test.ts tests/student-client.test.ts",
+    "test": "node --test --experimental-strip-types tests/auth-client.test.ts tests/validation.test.ts tests/admin-client.test.ts tests/admin-validation.test.ts tests/management-client.test.ts tests/student-client.test.ts tests/prepare-dev.test.mjs",
     "test:e2e": "playwright test",
     "check": "npm run lint && npm run typecheck && npm test && npm run build"
   },
