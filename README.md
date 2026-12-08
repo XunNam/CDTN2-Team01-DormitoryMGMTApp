@@ -26,6 +26,8 @@
 
 ## Bắt đầu
 
+Trang gốc `/` hiển thị landing page giới thiệu DormFlow với Navbar, các nhóm tính năng và Footer ghi thông tin Chuyên đề tốt nghiệp 2 cùng bốn thành viên. Chọn **Đăng nhập** để chuyển tới `/login`. Landing page dùng chung bảng màu, phông chữ và hình khối ký túc xá với giao diện ứng dụng. Bản thiết kế có thể chỉnh sửa được lưu tại `designs/dormflow-landing/`.
+
 ### Chạy demo bằng Docker sau khi clone
 
 **Chuẩn bị máy:** cài Git và Docker Desktop có Compose, mở Docker Desktop và chờ Engine hoạt động. Trên Windows, hoàn tất cấu hình WSL 2 theo yêu cầu của Docker Desktop. Máy cần có mạng cho lần build đầu và cổng 3000 còn trống. Không cần cài riêng Node.js, npm, PostgreSQL, tạo `.env` hoặc tạo tài khoản thủ công.
@@ -115,9 +117,20 @@ npm run dev
 
 Frontend lắng nghe `127.0.0.1:3000`, backend mặc định `127.0.0.1:3001`. Trỏ Cloudflare Tunnel cùng máy đến cổng 3000, hoặc chia path API/giao diện trên cùng hostname theo [hướng dẫn Ubuntu](UBUNTU-DEMO.md). Không truyền `--origin` nếu chỉ truy cập `http://localhost:3000`. Script cài PostgreSQL ổn định mới nhất nếu chưa có bản từ 18 trở lên, tạo database demo, tài khoản ngẫu nhiên và cấu hình kết nối. Dùng tài khoản DB `postgres` với mật khẩu `postgres@adminpostgres` theo yêu cầu cho môi trường demo. Hướng dẫn có chi tiết về đổi mật khẩu postgres hiện có, dữ liệu cần giữ và giới hạn của chế độ phát triển.
 
-### Phát triển local với Node.js và PostgreSQL
+### Build và chạy production trên Ubuntu
+
+Để chuyển từ demo dev sang bản production trên Ubuntu, dừng `npm run dev` rồi chạy tại gốc dự án:
+
+```bash
+bash tools/build-production.sh
+bash tools/start-production.sh
+```
+
+Lệnh build xử lý cả backend và frontend. Lệnh start chạy cả hai cùng lúc, frontend ở `127.0.0.1:3000` và backend ở `127.0.0.1:3001`. Nhấn Ctrl+C để dừng cả hai. Giữ cấu hình HTTPS của Cloudflare và xem [hướng dẫn Ubuntu](UBUNTU-DEMO.md) để biết yêu cầu cấu hình, cập nhật mã và giới hạn chạy trong phiên SSH.
 
 Các lệnh kiểm tra PostgreSQL/backend/frontend và script gỡ PostgreSQL độc lập tại `tools/uninstall-postgres-ubuntu.sh` được mô tả trong [hướng dẫn Ubuntu](UBUNTU-DEMO.md). Script gỡ mặc định chỉ xem trước, chế độ `--purge-data` xóa toàn bộ database thuộc phạm vi quản lý, cần sao lưu trước khi dùng.
+
+### Phát triển local với Node.js và PostgreSQL
 
 Môi trường hiện hành dùng Node.js 26 và npm từ phiên bản 11 trở lên. Với fnm, kích hoạt Node trong phiên PowerShell trước khi chạy npm:
 

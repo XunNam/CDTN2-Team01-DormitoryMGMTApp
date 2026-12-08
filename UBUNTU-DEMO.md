@@ -50,7 +50,20 @@ Nguồn: [Cloudflare ingress theo hostname và path](https://developers.cloudfla
 
 `npm run dev` chạy hai tiến trình trong phiên SSH hiện tại. Nhấn Ctrl+C để dừng. Đây là chế độ phát triển, không phải dịch vụ production tự chạy sau reboot. Nếu cần chạy thường trực, cấu hình build/start và systemd trong một bước triển khai riêng. Các lệnh frontend dev/start khai báo rõ cổng 3000 để không tự chuyển sang cổng khác nếu bị chiếm.
 
-## Script thực hiện gì
+## Chuyển sang chạy bản production
+
+Sau khi đã kiểm tra ứng dụng bằng `npm run dev`, nhấn Ctrl+C để dừng cả hai tiến trình. Từ gốc dự án, chạy:
+
+```bash
+bash tools/build-production.sh
+bash tools/start-production.sh
+```
+
+Lệnh đầu build lần lượt backend và frontend. Lệnh sau chạy cả hai bản production trong cùng terminal, giữ địa chỉ `127.0.0.1:3001` và `127.0.0.1:3000`. Cấu hình Cloudflare Tunnel và database không đổi. Với origin HTTPS, giữ `COOKIE_SECURE=true` và `TRUST_PROXY=true` trong backend/.env. Script start tự đặt NODE_ENV=production cho tiến trình con, không sửa file .env.
+
+Nhấn Ctrl+C để dừng cả hai. Nếu một tiến trình thoát, tiến trình còn lại cũng bị dừng. Build/start không tự cài thư viện, tạo DB, chạy PostgreSQL hoặc cloudflared. Cả hai vẫn phụ thuộc phiên SSH hiện tại, muốn tự chạy sau reboot cần cấu hình systemd riêng. Xem [chi tiết công cụ](tools/README.md).
+
+## Script setup PostgreSQL thực hiện gì
 
 1. Kiểm tra Ubuntu, Node 26/npm >=11 và `.env`. Từ chối ghi đè cấu hình có sẵn không do script quản lý. Nếu có cấu hình cũ, tự sao lưu rồi chuyển nó sang nơi riêng trước khi chạy. Cũng kiểm tra `.env.local` và `.env.development*` của frontend vì chúng ưu tiên hơn `.env`.
 2. Chạy `npm ci` tại root, backend và frontend bằng tài khoản hiện tại. Các thư mục node_modules được dựng lại theo lockfile. Không cài npm bằng sudo.

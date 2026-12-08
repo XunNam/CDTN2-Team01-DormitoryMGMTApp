@@ -1,0 +1,67 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+repo=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../.." && pwd)
+mkdir -p "$repo/.qa"
+fixture=$(mktemp -d "$repo/.qa/production-scripts.XXXXXX")
+# The fixture is created by this test, always under the repository's ignored .qa.
+trap 'rm -rf -- "$fixture"' EXIT
+mkdir -p "$fixture/tools" "$fixture/bin" "$fixture/backend/node_modules" "$fixture/frontend/node_modules"
+cp "$repo/tools/build-production.sh" "$repo/tools/start-production.sh" "$fixture/tools/"
+export BUILD_LOG="$fixture/build.log"
+cat > "$fixture/bin/npm" <<'SH'
+#!/usr/bin/env bash
+printf '%s\n' "$*" >> "$BUILD_LOG"
+if [[ ${FAIL_BACKEND:-false} == true && $2 == backend ]]; then exit 29; fi
+SH
+chmod +x "$fixture/bin/npm"
+export PATH="$fixture/bin:$PATH"
+
+output=$(cd "$fixture/tools" && bash build-production.sh)
+expected=$'--prefix backend run build\n--prefix frontend run build'
+[[ $(cat "$BUILD_LOG") == "$expected" && $output == *'Build complete.'* ]]
+echo 'PASS: build finds repo from tools and builds backend before frontend'
+
+: > "$BUILD_LOG"
+if FAIL_BACKEND=true bash "$fixture/tools/build-production.sh" > "$fixture/output" 2>&1; then
+  echo 'FAIL: failed backend build was accepted'; exit 1
+fi
+[[ $(cat "$BUILD_LOG") == '--prefix backend run build' ]]
+echo 'PASS: backend failure stops the build before frontend'
+
+if bash "$fixture/tools/start-production.sh" > "$fixture/output" 2>&1; then
+  echo 'FAIL: missing production builds were accepted'; exit 1
+fi
+grep -q 'Production builds are missing' "$fixture/output"
+mkdir -p "$fixture/backend/dist/src" "$fixture/frontend/.next" "$fixture/node_modules/concurrently/dist/bin"
+touch "$fixture/backend/dist/src/server.js" "$fixture/frontend/.next/BUILD_ID"
+cat > "$fixture/node_modules/concurrently/dist/bin/index.js" <<'JS'
+const assert = require('node:assert/strict');
+assert.equal(process.env.NODE_ENV, 'production');
+assert.equal(process.env.HOST, '127.0.0.1');
+assert.equal(process.env.PORT, '3001');
+const args = process.argv.slice(2);
+assert.ok(args.includes('--kill-others'));
+assert.ok(args.includes('npm --prefix backend start'));
+assert.ok(args.includes('npm --prefix frontend start'));
+console.log('RUNNER_OK');
+JS
+echo 'PASS: missing builds fail before any service starts'
+
+cat > "$fixture/backend/.env" <<'ENV'
+DATABASE_URL=postgresql://test-only@127.0.0.1:5432/not-used
+SESSION_SECRET=test-only-secret-at-least-32-characters
+APP_ORIGIN=https://viettel-idc.buitheanh.dev
+COOKIE_SECURE=false
+TRUST_PROXY=true
+ENV
+if bash "$fixture/tools/start-production.sh" > "$fixture/output" 2>&1; then
+  echo 'FAIL: insecure production cookies accepted'; exit 1
+fi
+grep -q 'Production requires COOKIE_SECURE=true' "$fixture/output"
+echo 'PASS: unsafe production cookie configuration is rejected'
+
+sed -i 's/COOKIE_SECURE=false/COOKIE_SECURE=true/' "$fixture/backend/.env"
+output=$(cd "$fixture/tools" && bash start-production.sh)
+[[ $output == *RUNNER_OK* ]]
+echo 'PASS: production environment and both start commands reach the supervised runner'
+echo '5 tests passed. Build and runner commands were mocked. No real services or database were changed.'
