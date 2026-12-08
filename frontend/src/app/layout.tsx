@@ -20,6 +20,10 @@ export const metadata: Metadata = {
   title: "DormFlow | Đăng nhập",
   description: "Đăng nhập DormFlow để đăng ký chỗ ở và theo dõi thông tin lưu trú ký túc xá.",
   robots: { index: false, follow: false },
+  icons: {
+    icon: { url: "/favicon.ico", type: "image/x-icon" },
+    shortcut: "/favicon.ico",
+  },
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
