@@ -76,10 +76,57 @@ Nguồn cài đặt: [PostgreSQL trên Ubuntu](https://www.postgresql.org/downlo
 
 Hai lệnh này cần Node 26/npm 11 tương thích, server đủ RAM để chạy `next dev`, các cổng 3000/3001 trống và sudo có thể xác thực. Script không tự đổi phiên bản Node đang dùng. Bản PostgreSQL cao hơn 18 được chấp nhận theo yêu cầu mới, nhưng vẫn cần kiểm thử tích hợp trên bản thực tế đó.
 
+## Kiểm tra dịch vụ đang chạy
+
+Dự án có lệnh `db:check` và endpoint backend `/health`. Chưa có script tổng hợp trạng thái toàn bộ dịch vụ. Khi `npm run dev` đang chạy ở một terminal, mở terminal khác tại gốc dự án:
+
+```bash
+pg_lsclusters
+npm --prefix backend run db:check
+curl --fail --show-error --max-time 10 http://127.0.0.1:3001/health
+curl --fail --show-error --head --max-time 10 http://127.0.0.1:3000/login
+ss -ltn 'sport = :3000 or sport = :3001'
+```
+
+`pg_lsclusters` hiển thị cổng và trạng thái từng cluster, cần thấy cluster dùng cho đồ án ở trạng thái `online`. `db:check` phải trả `status: ok`, kiểm tra kết nối DB, 10 bảng, view và bản ghi kỳ đăng ký. `/health` chỉ xác nhận tiến trình HTTP backend phản hồi, không chứng minh DB hoặc đăng nhập hoạt động. Trang `/login` cần trả HTTP thành công. `ss` cho biết địa chỉ/cổng thực sự lắng nghe. `systemctl status postgresql` chỉ phản ánh dịch vụ điều phối PostgreSQL, không thay trạng thái từng cluster.
+
+Nếu dùng Cloudflare, kiểm tra thêm đường đi công khai:
+
+```bash
+curl --fail --show-error --head --max-time 15 https://viettel-idc.buitheanh.dev/login
+curl --fail --show-error --max-time 15 https://viettel-idc.buitheanh.dev/api/v1/auth/csrf
+```
+
+Nếu đã bật Cloudflare Access, các lệnh công khai có thể bị chuyển đến trang xác thực. Kết quả này cần được phân biệt với lỗi ứng dụng. HTTP thành công chưa thay thế kiểm tra đăng nhập bằng trình duyệt.
+
+## Gỡ PostgreSQL trên máy ảo Ubuntu
+
+Tệp độc lập `tools/uninstall-postgres-ubuntu.sh` không cần Node/npm, có thể chạy bằng root hoặc qua sudo. Mặc định chỉ xem trước, không dừng dịch vụ hay xóa dữ liệu:
+
+```bash
+sudo bash tools/uninstall-postgres-ubuntu.sh --dry-run
+```
+
+**Chỉ gỡ sau khi đã sao lưu và kiểm tra khả năng khôi phục.** Dừng `npm run dev` bằng Ctrl+C trước khi gỡ. Lệnh dưới gỡ các gói PostgreSQL cài bằng APT, xóa tất cả database của mọi cluster do công cụ Ubuntu quản lý, không riêng database đồ án:
+
+```bash
+sudo bash tools/uninstall-postgres-ubuntu.sh --purge-data
+```
+
+Script liệt kê gói, cluster và mô phỏng APT trước khi yêu cầu nhập chính xác `DELETE ALL POSTGRESQL`. Có thể dùng thêm `--yes` cho chạy không tương tác sau khi đã xem phạm vi và kiểm tra sao lưu. Hãy kiểm tra cả các gói phụ thuộc khác mà APT dự kiến gỡ.
+
+Script dừng nếu gặp thư mục dữ liệu, liên kết WAL/tablespace hoặc log ngoài phạm vi chuẩn, hay volume riêng được mount trong các thư mục cần xóa. Trường hợp đó cần người vận hành xử lý thủ công. Chỉ các thư mục PostgreSQL chuẩn được dọn sau khi purge. Không dùng script để gỡ bản PostgreSQL cài qua Docker, Snap hoặc source.
+
+Giữ nguyên source dự án, `.env`, `demo-output`, thư viện dùng chung `libpq`, tài khoản hệ điều hành `postgres` và kho APT để thuận tiện cài lại. Vì vậy, đây là gỡ toàn bộ server/client PostgreSQL thuộc phạm vi APT, không phải xóa mọi phần mềm có liên quan PostgreSQL trên hệ thống. Không chạy `apt autoremove` chung để tránh gỡ gói khác ngoài phạm vi. Sau khi cài lại bằng setup trên DB rỗng, manifest được giữ sẽ dùng lại tài khoản/mật khẩu demo ban đầu, không khôi phục các thay đổi dữ liệu đã xóa.
+
+Công cụ Ubuntu [pg_dropcluster](https://manpages.ubuntu.com/manpages/jammy/man1/pg_dropcluster.1.html) xóa cả dữ liệu, WAL và tablespace. Đây là lý do script kiểm tra đường dẫn trước khi thực hiện. Chức năng gỡ thực tế cần được kiểm chứng trên máy ảo Ubuntu dùng để thử nghiệm, chưa được thực thi trong phiên phát triển trên Windows.
+
 ## Kiểm chứng
 
 ```bash
 bash -n tools/setup-postgres-ubuntu.sh
+bash -n tools/uninstall-postgres-ubuntu.sh
+bash tools/tests/uninstall-postgres-ubuntu.test.sh
 node --test backend/tests/shared/ubuntu-setup.test.mjs
 ```
 

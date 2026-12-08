@@ -117,6 +117,8 @@ Frontend lắng nghe `127.0.0.1:3000`, backend mặc định `127.0.0.1:3001`. T
 
 ### Phát triển local với Node.js và PostgreSQL
 
+Các lệnh kiểm tra PostgreSQL/backend/frontend và script gỡ PostgreSQL độc lập tại `tools/uninstall-postgres-ubuntu.sh` được mô tả trong [hướng dẫn Ubuntu](UBUNTU-DEMO.md). Script gỡ mặc định chỉ xem trước, chế độ `--purge-data` xóa toàn bộ database thuộc phạm vi quản lý, cần sao lưu trước khi dùng.
+
 Môi trường hiện hành dùng Node.js 26 và npm 11 theo yêu cầu ngày 13/11/2026. Với fnm, kích hoạt Node trong phiên PowerShell trước khi chạy npm:
 
 ```powershell
