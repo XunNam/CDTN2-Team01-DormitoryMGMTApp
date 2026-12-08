@@ -1,6 +1,6 @@
 # Demo Ubuntu không Docker
 
-Script dành cho bản clone mới trên Ubuntu Server có systemd, Node.js **26**, npm **11**, quyền sudo và mạng đến npm/PGDG. Chạy bằng tài khoản sở hữu bản clone, không chạy toàn bộ script bằng sudo. Không cần cài riêng PostgreSQL trước.
+Script dành cho bản clone mới trên Ubuntu Server có systemd, Node.js **26**, npm **từ 11 trở lên**, quyền sudo và mạng đến npm/PGDG. Chạy bằng tài khoản sở hữu bản clone, không chạy toàn bộ script bằng sudo. Không cần cài riêng PostgreSQL trước.
 
 ## Chuẩn bị môi trường sạch
 
@@ -52,7 +52,7 @@ Nguồn: [Cloudflare ingress theo hostname và path](https://developers.cloudfla
 
 ## Script thực hiện gì
 
-1. Kiểm tra Ubuntu, Node 26/npm 11 và `.env`. Từ chối ghi đè cấu hình có sẵn không do script quản lý. Nếu có cấu hình cũ, tự sao lưu rồi chuyển nó sang nơi riêng trước khi chạy. Cũng kiểm tra `.env.local` và `.env.development*` của frontend vì chúng ưu tiên hơn `.env`.
+1. Kiểm tra Ubuntu, Node 26/npm >=11 và `.env`. Từ chối ghi đè cấu hình có sẵn không do script quản lý. Nếu có cấu hình cũ, tự sao lưu rồi chuyển nó sang nơi riêng trước khi chạy. Cũng kiểm tra `.env.local` và `.env.development*` của frontend vì chúng ưu tiên hơn `.env`.
 2. Chạy `npm ci` tại root, backend và frontend bằng tài khoản hiện tại. Các thư mục node_modules được dựng lại theo lockfile. Không cài npm bằng sudo.
 3. Chọn cluster PostgreSQL cài qua công cụ Ubuntu có major cao nhất từ 18 trở lên. Nếu có nhiều cluster cùng major, chọn tên xếp trước theo thứ tự chữ. Hiển thị cluster/cổng đã chọn. Nếu cluster này đang dừng thì khởi động nó.
 4. Nếu chưa có cluster phù hợp, thêm kho APT chính thức PGDG và chọn major ổn định mới nhất có gói cho Ubuntu tại lúc chạy. Bỏ qua alpha/beta/RC. Giữ các cluster cũ hơn nguyên trạng, không nâng cấp hay chuyển dữ liệu của chúng. Có thể dùng cổng khác 5432 nếu cổng đó đã bị cluster cũ chiếm.
@@ -74,7 +74,7 @@ Nguồn cài đặt: [PostgreSQL trên Ubuntu](https://www.postgresql.org/downlo
 - Script không tải lại credential hoặc khóa phiên đã từng lộ trong lịch sử Git. Mỗi môi trường mới sinh một bộ riêng. Các tệp được ignore, chỉ đưa `.gitkeep` vào Git.
 - Nếu lần chạy lỗi giữa chừng, đọc thông báo rồi chạy lại sau khi xử lý nguyên nhân. Việc cài gói/đổi mật khẩu postgres không rollback toàn bộ. Khởi tạo schema và dữ liệu demo nằm trong transaction chung.
 
-Hai lệnh này cần Node 26/npm 11 tương thích, server đủ RAM để chạy `next dev`, các cổng 3000/3001 trống và sudo có thể xác thực. Script không tự đổi phiên bản Node đang dùng. Bản PostgreSQL cao hơn 18 được chấp nhận theo yêu cầu mới, nhưng vẫn cần kiểm thử tích hợp trên bản thực tế đó.
+Hai lệnh này cần Node 26/npm >=11 tương thích, server đủ RAM để chạy `next dev`, các cổng 3000/3001 trống và sudo có thể xác thực. Script không tự đổi phiên bản Node đang dùng. Bản PostgreSQL cao hơn 18 được chấp nhận theo yêu cầu mới, nhưng vẫn cần kiểm thử tích hợp trên bản thực tế đó.
 
 ## Kiểm tra dịch vụ đang chạy
 

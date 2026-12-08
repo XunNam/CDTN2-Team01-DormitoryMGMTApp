@@ -89,7 +89,7 @@ fi
 if [[ ${1:-} == --help ]]; then
   echo 'Usage: bash tools/setup-postgres-ubuntu.sh [--origin https://viettel-idc.buitheanh.dev]'
   echo 'Default origin: http://localhost:3000. Listeners: 127.0.0.1:3000/3001. HTTPS requires a running tunnel.'
-  echo 'Requires Node 26, npm 11, sudo and network. Does not create or start a Cloudflare Tunnel.'
+  echo 'Requires Node 26, npm >=11, sudo and network. Does not create or start a Cloudflare Tunnel.'
   exit
 fi
 [[ $EUID != 0 ]] || die 'Run as the clone owner without sudo. The script requests sudo for PostgreSQL only.'
@@ -99,9 +99,10 @@ if [[ $# != 0 ]]; then
   origin=$2
 fi
 cd -- "$repo"
-command -v node >/dev/null && command -v npm >/dev/null || die 'Install Node.js 26 and npm 11 first.'
+command -v node >/dev/null && command -v npm >/dev/null || die 'Install Node.js 26 and npm >=11 first.'
 [[ $(node -p 'process.versions.node.split(".")[0]') == 26 ]] || die 'The project requires Node.js 26.'
-[[ $(npm --version) == 11.* ]] || die 'The project requires npm 11.'
+npm_version=$(npm --version)
+[[ $npm_version =~ ^([0-9]+)\.[0-9]+\.[0-9]+$ ]] && (( BASH_REMATCH[1] >= 11 )) || die 'The project requires npm >=11.'
 command -v sudo >/dev/null || die 'sudo is required.'
 # Validate origin/config ownership before package installs or database changes.
 node backend/tools/setup-ubuntu-demo.mjs --preflight "$origin"

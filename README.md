@@ -100,7 +100,7 @@ Nếu cổng 3000 đang được dùng, dừng ứng dụng đang chiếm cổng
 
 ### Ubuntu Server không Docker
 
-**Ưu tiên dùng máy ảo Ubuntu Server riêng cho đồ án**, chuẩn bị Node.js 26/npm 11, quyền sudo và kết nối mạng. Nên tạo snapshot máy ảo trước khi cài đặt để thuận tiện khôi phục môi trường.
+**Ưu tiên dùng máy ảo Ubuntu Server riêng cho đồ án**, chuẩn bị Node.js 26/npm >=11, quyền sudo và kết nối mạng. Nên tạo snapshot máy ảo trước khi cài đặt để thuận tiện khôi phục môi trường.
 
 **Chuẩn bị cho lần dựng mới:** nếu máy đã cài PostgreSQL từ trước, cần sao lưu các database và cấu hình cần giữ, kiểm tra bản sao lưu, rồi gỡ bản PostgreSQL cũ trước khi chạy file setup theo quy trình môi trường sạch này. Không thực hiện trên máy đang dùng chung PostgreSQL cho ứng dụng khác. Nếu chưa thể gỡ bản cũ, dùng một máy ảo Ubuntu mới cho đồ án. Gỡ cài đặt không thay thế việc sao lưu dữ liệu.
 
@@ -119,7 +119,7 @@ Frontend lắng nghe `127.0.0.1:3000`, backend mặc định `127.0.0.1:3001`. T
 
 Các lệnh kiểm tra PostgreSQL/backend/frontend và script gỡ PostgreSQL độc lập tại `tools/uninstall-postgres-ubuntu.sh` được mô tả trong [hướng dẫn Ubuntu](UBUNTU-DEMO.md). Script gỡ mặc định chỉ xem trước, chế độ `--purge-data` xóa toàn bộ database thuộc phạm vi quản lý, cần sao lưu trước khi dùng.
 
-Môi trường hiện hành dùng Node.js 26 và npm 11 theo yêu cầu ngày 13/11/2026. Với fnm, kích hoạt Node trong phiên PowerShell trước khi chạy npm:
+Môi trường hiện hành dùng Node.js 26 và npm từ phiên bản 11 trở lên. Với fnm, kích hoạt Node trong phiên PowerShell trước khi chạy npm:
 
 ```powershell
 fnm env --shell powershell | Out-String | Invoke-Expression
@@ -181,4 +181,4 @@ Chỉ sửa file trong repo. **AI không tự commit/push/merge; chủ dự án 
 
 ## Môi trường cộng tác
 
-Ba thành viên chỉ cần Node.js 26/npm 11 để viết backend, chạy build/unit và bàn giao test tích hợp. Bùi Thế Anh chuẩn bị PostgreSQL và chạy test DB/tích hợp sau bàn giao. Đọc [phân công kiểm thử](Coordination/testing-responsibilities.md); không cần cài DB trên máy thành viên.
+Ba thành viên chỉ cần Node.js 26/npm >=11 để viết backend, chạy build/unit và bàn giao test tích hợp. Bùi Thế Anh chuẩn bị PostgreSQL và chạy test DB/tích hợp sau bàn giao. Đọc [phân công kiểm thử](Coordination/testing-responsibilities.md); không cần cài DB trên máy thành viên.
