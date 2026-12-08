@@ -109,7 +109,7 @@ Lưu ý này áp dụng khi **dựng môi trường mới**, không phải mỗi
 Sau khi chuẩn bị môi trường, clone dự án, vào thư mục gốc và chạy hai lệnh sau bằng tài khoản có sudo. Không thêm `sudo` trước toàn bộ lệnh setup:
 
 ```bash
-bash tools/setup-postgres-ubuntu.sh --origin https://viettel-idc.buitheanh.dev
+bash tools/setup-postgres-ubuntu.sh --origin https://[domain]
 npm run dev
 ```
 
