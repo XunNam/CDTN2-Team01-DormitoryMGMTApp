@@ -119,6 +119,9 @@
 .sessionNote { display: flex; width: 100%; max-width: 424px; align-items: flex-start; gap: var(--space-8); color: var(--muted); }
 .sessionNote svg { flex-shrink: 0; margin-top: 3px; }
 .sessionNote p { font-size: 12px; line-height: 20px; }
+.homeLink { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; width: fit-content; margin-bottom: 20px; color: var(--primary); font-size: 13px; line-height: 20px; font-weight: 500; text-decoration: none; }
+.homeLink svg { flex-shrink: 0; }
+.homeLink:hover { text-decoration: underline; text-underline-offset: 4px; }
 .accountSummary { display: flex; flex-direction: column; gap: var(--space-24); }
 .successHeading { display: flex; gap: var(--space-8); align-items: center; color: var(--primary); font-size: 14px; line-height: 24px; }
 .accountSummary dl { display: flex; flex-direction: column; gap: var(--space-16); padding: var(--space-24); border-radius: var(--radius-group); background: var(--subtle); }

@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import type { ComponentProps, ReactNode } from "react";
 import { useAdmin } from "./admin-context";
 import { Icon } from "./ui";
+import { HomeIcon } from "@/components/shared/home-icon";
 import styles from "./admin.module.css";
 
 export function AdminLink({ children, onClick, ...props }: ComponentProps<typeof Link>) {
@@ -24,6 +25,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
       </nav>
       <div className={styles.sidebarBottom}>
         <div className={styles.sidebarIdentity}><strong>{identity.displayName}</strong><span>{identity.identifier}</span></div>
+        <AdminLink href="/" className={styles.navItem}><HomeIcon />Về trang chủ</AdminLink>
         <AdminLink href="/admin/security" className={styles.navItem} aria-current={pathname === "/admin/security" ? "page" : undefined}><Icon name="shield" />Đổi mật khẩu</AdminLink>
         <button type="button" className={styles.navItem} disabled={busy} onClick={() => void signOut()}><Icon name="logout" />Đăng xuất</button>
       </div>

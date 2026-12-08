@@ -1,11 +1,12 @@
 {
-  "at": "2026-12-08T12:20:06.356Z",
-  "client": "1105c10982a8824a",
+  "at": "2026-12-08T14:29:13.777Z",
+  "client": "2223ec6fb0c5dff5",
   "context": {
-    "mode": "focused",
+    "mode": "canvas",
     "page": null,
     "visibleArtboards": [
-      "Main.dc.html"
+      "Main.dc.html",
+      "Navigation.dc.html"
     ],
     "selectedArtboards": [],
     "dirty": false,

@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
+import { HomeIcon } from "@/components/shared/home-icon";
 import { AuthError, createAuthClient } from "@/lib/auth/client";
 import { getAuthNotice, getServerFieldErrors, type Notice } from "@/lib/auth/notices";
 import { ROLE_LABELS, type AccountType, type FieldErrors, type Identity } from "@/lib/auth/types";
@@ -191,6 +193,7 @@ export default function LoginPage({ reauthenticate = false, signedOut = false }:
       <section className={styles.authSide} aria-labelledby="login-title">
         <div className={styles.mobileBrand}><BrandName /></div>
         <div className={styles.formContainer}>
+          <Link href="/" className={styles.homeLink}><HomeIcon />Về trang chủ</Link>
           <header className={styles.header}>
             <p className={styles.eyebrow}>Cổng thông tin ký túc xá</p>
             <h1 id="login-title">{identity ? "Đăng nhập thành công" : "Đăng nhập"}</h1>

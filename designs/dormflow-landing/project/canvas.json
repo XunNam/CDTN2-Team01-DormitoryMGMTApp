@@ -6,8 +6,7 @@
   },
   "title": "DormFlow · Trang giới thiệu",
   "launch": {
-    "view": "focused",
-    "file": "Main.dc.html"
+    "view": "canvas"
   },
   "pages": [],
   "boards": {
@@ -19,10 +18,20 @@
       "title": "Trang chủ DormFlow",
       "expand": "fill",
       "is_interactive": true
+    },
+    "Navigation.dc.html": {
+      "x": 1520,
+      "y": 0,
+      "w": 1440,
+      "h": 960,
+      "title": "Về trang chủ | Login và ba vai trò",
+      "expand": "fill",
+      "is_interactive": true
     }
   },
   "order": [
-    "Main.dc.html"
+    "Main.dc.html",
+    "Navigation.dc.html"
   ],
   "notes": {},
   "designSystems": []
