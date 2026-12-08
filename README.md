@@ -57,6 +57,22 @@ ADMIN dùng `admin` / `admin`, tên hiển thị Admin. BQL dùng `bql` / `bql`,
 
 Bộ demo có 20 phòng tòa I, mỗi phòng 6 chỗ. Có 40 sinh viên được xếp phòng ngẫu nhiên phù hợp giới tính và 10 sinh viên chưa có đơn đăng ký để thực hiện demo. Trong CSV, tìm trạng thái **Chưa đăng ký** để chọn tài khoản gửi đơn. Kỳ đăng ký đang mở, 40 hồ sơ ở trạng thái đã xếp phòng để tiếp tục demo nhận phòng và thu phí.
 
+Sau khi Docker khởi tạo thành công hoặc script setup Ubuntu hoàn tất, ba tệp sau được tạo trong thư mục **`demo-output/` tại gốc dự án trên máy chạy**:
+
+| Tệp | Nội dung |
+|---|---|
+| `accounts.csv` | Tên đăng nhập, mật khẩu demo ban đầu, vai trò, họ tên, phòng và trạng thái ban đầu |
+| `manifest.json` | Bộ dữ liệu demo gốc, gồm định danh và mật khẩu ban đầu, dùng để khởi tạo và giữ dữ liệu nhất quán khi chạy lại |
+| `runtime.json` | Khóa phiên đăng nhập của backend, không phải danh sách tài khoản |
+
+Trên Ubuntu, xem danh sách tài khoản từ thư mục gốc dự án:
+
+```bash
+cat demo-output/accounts.csv
+```
+
+Các tệp này không có sẵn trên GitHub và được `.gitignore` bảo vệ. Giữ bản sao lưu database cùng thư mục `demo-output`, không đăng công khai hoặc đưa vào Git. Sau khi đổi mật khẩu trên giao diện, CSV và manifest vẫn lưu mật khẩu ban đầu, không tự cập nhật thành mật khẩu mới.
+
 ### Dừng, chạy lại và kiểm tra lỗi Docker
 
 Dừng ứng dụng, giữ dữ liệu:
@@ -84,7 +100,13 @@ Nếu cổng 3000 đang được dùng, dừng ứng dụng đang chiếm cổng
 
 ### Ubuntu Server không Docker
 
-Sau khi clone, dùng Node.js 26/npm 11 và chạy hai lệnh sau bằng tài khoản có sudo:
+**Ưu tiên dùng máy ảo Ubuntu Server riêng cho đồ án**, chuẩn bị Node.js 26/npm 11, quyền sudo và kết nối mạng. Nên tạo snapshot máy ảo trước khi cài đặt để thuận tiện khôi phục môi trường.
+
+**Chuẩn bị cho lần dựng mới:** nếu máy đã cài PostgreSQL từ trước, cần sao lưu các database và cấu hình cần giữ, kiểm tra bản sao lưu, rồi gỡ bản PostgreSQL cũ trước khi chạy file setup theo quy trình môi trường sạch này. Không thực hiện trên máy đang dùng chung PostgreSQL cho ứng dụng khác. Nếu chưa thể gỡ bản cũ, dùng một máy ảo Ubuntu mới cho đồ án. Gỡ cài đặt không thay thế việc sao lưu dữ liệu.
+
+Lưu ý này áp dụng khi **dựng môi trường mới**, không phải mỗi lần chạy lại ứng dụng. Với môi trường demo đã setup thành công, giữ PostgreSQL, database và `demo-output` để tiếp tục sử dụng. Bản thân script vẫn có khả năng nhận diện và dùng PostgreSQL từ phiên bản 18 trở lên, nhưng quy trình cài mới trong README ưu tiên máy sạch để tránh xung đột cấu hình và ảnh hưởng tài khoản `postgres` đang được dùng.
+
+Sau khi chuẩn bị môi trường, clone dự án, vào thư mục gốc và chạy hai lệnh sau bằng tài khoản có sudo. Không thêm `sudo` trước toàn bộ lệnh setup:
 
 ```bash
 bash tools/setup-postgres-ubuntu.sh --origin https://viettel-idc.buitheanh.dev

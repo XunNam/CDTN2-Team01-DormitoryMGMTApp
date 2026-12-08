@@ -2,6 +2,14 @@
 
 Script dành cho bản clone mới trên Ubuntu Server có systemd, Node.js **26**, npm **11**, quyền sudo và mạng đến npm/PGDG. Chạy bằng tài khoản sở hữu bản clone, không chạy toàn bộ script bằng sudo. Không cần cài riêng PostgreSQL trước.
 
+## Chuẩn bị môi trường sạch
+
+**Ưu tiên máy ảo Ubuntu Server riêng cho đồ án.** Tạo snapshot trước khi cài đặt để có thể khôi phục môi trường khi cần.
+
+Theo quy trình dựng mới của dự án, nếu máy đã có PostgreSQL, cần sao lưu database và cấu hình cần giữ, kiểm tra bản sao lưu, rồi gỡ bản PostgreSQL cũ trước khi chạy setup lần đầu trên môi trường mới. Không gỡ PostgreSQL đang phục vụ ứng dụng khác. Trong trường hợp đó, dùng máy ảo Ubuntu mới dành riêng cho đồ án. Gỡ cài đặt không thay thế việc sao lưu dữ liệu.
+
+Đây là yêu cầu chuẩn bị môi trường sạch cho lần dựng mới. Về kỹ thuật, script vẫn hỗ trợ PostgreSQL đã cài từ phiên bản 18 trở lên như mô tả bên dưới. Sau khi demo đã setup thành công, không gỡ PostgreSQL mỗi lần chạy lại setup hoặc `npm run dev`. Giữ database và thư mục `demo-output` cùng nhau để bảo toàn tài khoản và dữ liệu.
+
 ## Hai lệnh sau khi clone và vào thư mục dự án
 
 Nếu mở trình duyệt ngay trên máy chạy:
