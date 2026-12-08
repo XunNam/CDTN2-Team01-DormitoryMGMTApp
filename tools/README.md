@@ -28,7 +28,22 @@ Giữ `APP_ORIGIN` đúng URL Cloudflare, `COOKIE_SECURE=true`, `TRUST_PROXY=tru
 
 Build không tự chạy server, không tạo hay xóa database và không tự cài dependency. Start không build lại mã nguồn và không quản lý PostgreSQL/cloudflared. Các tiến trình vẫn chạy trong phiên terminal hiện tại, chưa được đăng ký tự khởi động bằng systemd. Cần build lại và khởi động lại sau khi sửa mã. Chưa có cơ chế chuyển phiên bản không gián đoạn, vì vậy nên dừng bản đang chạy trước khi build đè.
 
-Kiểm tra ngày 08/12/2026: build backend/frontend thành công. Next.js 16.4.4 hiện phát cảnh báo bảo mật, npm audit báo mức moderate và đề xuất Next.js 16.5.1. Cần nâng cấp và kiểm thử trước khi vận hành production. Task thêm script chưa thay đổi dependency. Lần build đầu có thể dừng để hiển thị cảnh báo, lần chạy lại vẫn còn nhắc nâng cấp. Không coi build thành công là đã xử lý lỗ hổng.
+Ngày 08/12/2026 đã nâng Next.js và eslint-config-next lên 16.5.1, cập nhật lockfile và các dependency lint có bản vá tương thích. npm audit sau nâng cấp không báo lỗ hổng. Giữ chính sách nhắc nâng cấp bảo mật của Next.js bằng experimental.agentUpgrade=security.
+
+Script build xóa dấu xác nhận của lần build cũ trước khi chạy, sau đó kiểm tra backend có tạo server.js và frontend có BUILD_ID mới cùng routes-manifest.json. Nếu Next.js chỉ chạy trình nâng cấp rồi trả mã thoát 0, script vẫn báo lỗi thay vì in Build complete. Dừng ứng dụng trước khi build lại vì các dấu xác nhận cũ bị xóa.
+
+### Cập nhật bản vá lên Ubuntu đang chạy
+
+Sau khi chủ dự án kiểm tra, commit và push các thay đổi từ máy phát triển lên GitHub, dừng bản dev/production đang chạy bằng Ctrl+C. Tại thư mục gốc dự án trên Ubuntu:
+
+```bash
+git pull --ff-only
+npm --prefix frontend ci
+bash tools/build-production.sh
+bash tools/start-production.sh
+```
+
+Chỉ chạy lệnh tiếp theo khi lệnh trước thành công. Nếu Git báo có thay đổi local gây xung đột, dừng để kiểm tra, không dùng reset/clean để bỏ chúng. Server không cần cài coding agent hay chạy next upgrade. npm ci lấy đúng phiên bản đã chốt trong lockfile. Không cần cài lại PostgreSQL hoặc chạy lại setup DB. Các tệp .env và demo-output hiện có được giữ nguyên.
 
 - `setup-postgres-ubuntu.sh`: cài/cấu hình PostgreSQL và tạo dữ liệu demo. Chạy bằng tài khoản thường có quyền sudo.
 - `uninstall-postgres-ubuntu.sh`: script độc lập để gỡ PostgreSQL cài bằng APT và toàn bộ database của các cluster trong phạm vi chuẩn. Chạy bằng root hoặc sudo. Mặc định chỉ xem trước, phải dùng `--purge-data` và xác nhận mới thực hiện gỡ.

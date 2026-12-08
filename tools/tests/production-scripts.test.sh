@@ -12,6 +12,14 @@ cat > "$fixture/bin/npm" <<'SH'
 #!/usr/bin/env bash
 printf '%s\n' "$*" >> "$BUILD_LOG"
 if [[ ${FAIL_BACKEND:-false} == true && $2 == backend ]]; then exit 29; fi
+if [[ $2 == backend ]]; then
+  mkdir -p backend/dist/src
+  printf 'test backend\n' > backend/dist/src/server.js
+elif [[ ${SKIP_FRONTEND:-false} != true ]]; then
+  mkdir -p frontend/.next
+  printf 'test-build\n' > frontend/.next/BUILD_ID
+  printf '{}\n' > frontend/.next/routes-manifest.json
+fi
 SH
 chmod +x "$fixture/bin/npm"
 export PATH="$fixture/bin:$PATH"
@@ -27,6 +35,15 @@ if FAIL_BACKEND=true bash "$fixture/tools/build-production.sh" > "$fixture/outpu
 fi
 [[ $(cat "$BUILD_LOG") == '--prefix backend run build' ]]
 echo 'PASS: backend failure stops the build before frontend'
+
+mkdir -p "$fixture/frontend/.next"
+printf 'stale-build\n' > "$fixture/frontend/.next/BUILD_ID"
+if SKIP_FRONTEND=true bash "$fixture/tools/build-production.sh" > "$fixture/output" 2>&1; then
+  echo 'FAIL: upgrade-only command was accepted as a successful frontend build'; exit 1
+fi
+grep -q 'without a new production build' "$fixture/output"
+[[ ! -e "$fixture/frontend/.next/BUILD_ID" ]]
+echo 'PASS: exit 0 without building is rejected even when an old BUILD_ID existed'
 
 if bash "$fixture/tools/start-production.sh" > "$fixture/output" 2>&1; then
   echo 'FAIL: missing production builds were accepted'; exit 1
@@ -64,4 +81,4 @@ sed -i 's/COOKIE_SECURE=false/COOKIE_SECURE=true/' "$fixture/backend/.env"
 output=$(cd "$fixture/tools" && bash start-production.sh)
 [[ $output == *RUNNER_OK* ]]
 echo 'PASS: production environment and both start commands reach the supervised runner'
-echo '5 tests passed. Build and runner commands were mocked. No real services or database were changed.'
+echo '6 tests passed. Build and runner commands were mocked. No real services or database were changed.'

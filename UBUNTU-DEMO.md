@@ -63,6 +63,8 @@ Lệnh đầu build lần lượt backend và frontend. Lệnh sau chạy cả h
 
 Nhấn Ctrl+C để dừng cả hai. Nếu một tiến trình thoát, tiến trình còn lại cũng bị dừng. Build/start không tự cài thư viện, tạo DB, chạy PostgreSQL hoặc cloudflared. Cả hai vẫn phụ thuộc phiên SSH hiện tại, muốn tự chạy sau reboot cần cấu hình systemd riêng. Xem [chi tiết công cụ](tools/README.md).
 
+Khi cập nhật bản vá Next.js đã được kiểm tra và đưa lên GitHub, dừng ứng dụng rồi chạy `git pull --ff-only`, `npm --prefix frontend ci` và hai script build/start ở trên theo thứ tự. Chỉ tiếp tục khi bước trước thành công. Không cần cài coding agent trên Ubuntu, cài lại PostgreSQL hoặc tạo lại dữ liệu. Xem [quy trình cập nhật bản vá](tools/README.md) khi server có thay đổi local chưa xử lý.
+
 ## Script setup PostgreSQL thực hiện gì
 
 1. Kiểm tra Ubuntu, Node 26/npm >=11 và `.env`. Từ chối ghi đè cấu hình có sẵn không do script quản lý. Nếu có cấu hình cũ, tự sao lưu rồi chuyển nó sang nơi riêng trước khi chạy. Cũng kiểm tra `.env.local` và `.env.development*` của frontend vì chúng ưu tiên hơn `.env`.

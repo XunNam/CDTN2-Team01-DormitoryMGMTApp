@@ -9,6 +9,7 @@ if (!["http:", "https:"].includes(backend.protocol)
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  experimental: { agentUpgrade: "security" },
   // Browser origin can be HTTPS while cloudflared connects over local HTTP.
   allowedDevOrigins: ["localhost", "127.0.0.1", new URL(process.env.APP_ORIGIN ?? "http://localhost:3000").hostname],
   turbopack: { root: process.cwd() },
