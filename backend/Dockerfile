@@ -14,5 +14,6 @@ COPY --from=build /app/backend/dist ./dist
 COPY backend/package.json ./
 COPY backend/tools/demo-data.mjs backend/tools/demo-init.mjs backend/tools/docker-start.mjs ./tools/
 COPY SQL/schema.sql /app/SQL/schema.sql
+ENV HOST=0.0.0.0
 EXPOSE 3001
 CMD ["node", "tools/docker-start.mjs"]

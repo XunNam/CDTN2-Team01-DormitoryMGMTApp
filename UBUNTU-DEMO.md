@@ -1,0 +1,78 @@
+# Demo Ubuntu không Docker
+
+Script dành cho bản clone mới trên Ubuntu Server có systemd, Node.js **26**, npm **11**, quyền sudo và mạng đến npm/PGDG. Chạy bằng tài khoản sở hữu bản clone, không chạy toàn bộ script bằng sudo. Không cần cài riêng PostgreSQL trước.
+
+## Hai lệnh sau khi clone và vào thư mục dự án
+
+Nếu mở trình duyệt ngay trên máy chạy:
+
+```bash
+bash tools/setup-postgres-ubuntu.sh
+npm run dev
+```
+
+Để truy cập qua Cloudflare Tunnel với hostname đã chọn:
+
+```bash
+bash tools/setup-postgres-ubuntu.sh --origin https://viettel-idc.buitheanh.dev
+npm run dev
+```
+
+Mở `https://viettel-idc.buitheanh.dev/login` sau khi tunnel hoạt động. Frontend lắng nghe `127.0.0.1:3000`, backend mặc định `127.0.0.1:3001`. Không cần mở cổng 3000/3001 từ Internet. Chạy cloudflared trên cùng máy, trỏ service đến `http://127.0.0.1:3000`. Next.js tự chuyển `/api/v1` sang backend nội bộ, trình duyệt vẫn dùng cùng origin nên không cần bật CORS liên miền.
+
+Nếu muốn tunnel trực tiếp cả hai cổng, dùng cùng hostname với quy tắc API trước quy tắc giao diện. Đoạn sau là phần ingress để ghép vào cấu hình tunnel đã có, không chứa ID hay credential:
+
+```yaml
+ingress:
+  - hostname: viettel-idc.buitheanh.dev
+    path: ^/api/v1(/.*)?$
+    service: http://127.0.0.1:3001
+  - hostname: viettel-idc.buitheanh.dev
+    service: http://127.0.0.1:3000
+  - service: http_status:404
+```
+
+Cả hai cách đều giữ trình duyệt gọi `https://viettel-idc.buitheanh.dev/api/v1/...`. Không đổi frontend sang gọi một hostname backend riêng vì sẽ phát sinh yêu cầu cấu hình CORS và cookie liên miền. Script chỉ cấu hình ứng dụng, không tự tạo DNS, cài cloudflared hoặc quản lý tunnel.
+
+Khi dùng origin HTTPS, script đặt `COOKIE_SECURE=true`, `TRUST_PROXY=true`, cùng `APP_ORIGIN` ở backend/frontend và hostname được phép cho Next.js dev. Cloudflare phải giữ `Origin` và gửi `X-Forwarded-Proto: https`. Không sửa Origin thành localhost. Hai tệp `.env.tunnel.example` có các giá trị tham khảo nếu tự cấu hình. Khi đổi origin, dừng `npm run dev` rồi khởi động lại. Với `.env` do script quản lý, có thể chạy lại setup với origin mới, dữ liệu vẫn giữ nguyên.
+
+Mặc định không truyền `--origin` vẫn là `http://localhost:3000`. Host lắng nghe và origin công khai là hai khái niệm riêng. Khi cấu hình origin HTTPS, truy cập HTTP localhost có thể xem trang nhưng không đăng nhập đầy đủ vì secure cookie và kiểm tra Origin. Muốn demo đăng nhập local thì dùng lại origin localhost.
+
+Nguồn: [Cloudflare ingress theo hostname và path](https://developers.cloudflare.com/tunnel/features/locally-managed-tunnels/configuration-file/), [Next.js allowedDevOrigins](https://nextjs.org/docs/app/api-reference/config/next-config-js/allowedDevOrigins).
+
+`npm run dev` chạy hai tiến trình trong phiên SSH hiện tại. Nhấn Ctrl+C để dừng. Đây là chế độ phát triển, không phải dịch vụ production tự chạy sau reboot. Nếu cần chạy thường trực, cấu hình build/start và systemd trong một bước triển khai riêng. Các lệnh frontend dev/start khai báo rõ cổng 3000 để không tự chuyển sang cổng khác nếu bị chiếm.
+
+## Script thực hiện gì
+
+1. Kiểm tra Ubuntu, Node 26/npm 11 và `.env`. Từ chối ghi đè cấu hình có sẵn không do script quản lý. Nếu có cấu hình cũ, tự sao lưu rồi chuyển nó sang nơi riêng trước khi chạy. Cũng kiểm tra `.env.local` và `.env.development*` của frontend vì chúng ưu tiên hơn `.env`.
+2. Chạy `npm ci` tại root, backend và frontend bằng tài khoản hiện tại. Các thư mục node_modules được dựng lại theo lockfile. Không cài npm bằng sudo.
+3. Chọn cluster PostgreSQL cài qua công cụ Ubuntu có major cao nhất từ 18 trở lên. Nếu có nhiều cluster cùng major, chọn tên xếp trước theo thứ tự chữ. Hiển thị cluster/cổng đã chọn. Nếu cluster này đang dừng thì khởi động nó.
+4. Nếu chưa có cluster phù hợp, thêm kho APT chính thức PGDG và chọn major ổn định mới nhất có gói cho Ubuntu tại lúc chạy. Bỏ qua alpha/beta/RC. Giữ các cluster cũ hơn nguyên trạng, không nâng cấp hay chuyển dữ liệu của chúng. Có thể dùng cổng khác 5432 nếu cổng đó đã bị cluster cũ chiếm.
+5. Đặt mật khẩu của tài khoản DB `postgres` trên cluster được chọn thành `postgres@adminpostgres` theo yêu cầu. **Việc này thay mật khẩu hiện tại của postgres trên cluster đó**, nên ứng dụng khác dùng cùng tài khoản cần cập nhật thông tin kết nối. Tạo database `dormflow_demo` nếu chưa có.
+6. Thêm quy tắc SCRAM dành riêng cho `dormflow_demo`/`postgres` từ `127.0.0.1`. Sao lưu `pg_hba.conf` thành tệp có đuôi `.dormflow-before` trước lần sửa đầu. Không bật truy cập PostgreSQL từ Internet. Nếu PostgreSQL cũ không cho OS user postgres đăng nhập bằng socket/peer hoặc đã tắt TCP loopback, script dừng để người vận hành xử lý cấu hình tùy biến.
+7. Dùng bộ tạo dữ liệu từ commit `870d2bf` và `SQL/schema.sql`. Tạo 10 bảng cùng view, hàm, trigger và ràng buộc theo snapshot. Dữ liệu gồm ADMIN `admin/admin`, BQL `bql/bql`, 50 sinh viên với tên Việt giả ngẫu nhiên, tên đăng nhập không dấu viết liền, mật khẩu ngẫu nhiên riêng. Giữ 20 phòng, 40 hồ sơ được xếp phòng và 10 sinh viên chưa đăng ký. Kỳ đăng ký mở.
+8. Sinh ba tệp đúng tên hiện có của dự án: `demo-output/accounts.csv`, `demo-output/manifest.json`, `demo-output/runtime.json`. Các tên `account.csv`, `maniest.json`, `runtimme.json` trong yêu cầu được hiểu là ba tệp này. Không tạo các bản sao khác tên để tránh lệch với Docker.
+9. Sinh `backend/.env` và `frontend/.env`, tự URL-encode ký tự `@` trong mật khẩu DB. Bật cờ demo ở cả hai phía để đăng nhập được bằng mật khẩu nhân sự ngắn. Lấy SESSION_SECRET từ runtime.json để giữ khóa phiên khi chạy lại. Đặt quyền 0600 cho cấu hình và ba tệp demo.
+10. Chạy `db:check` bằng đúng cấu hình backend vừa tạo. Lệnh này kiểm tra kết nối và các đối tượng DB cần thiết, không thay thế kiểm thử trình duyệt hoặc toàn bộ nghiệp vụ.
+
+Nguồn cài đặt: [PostgreSQL trên Ubuntu](https://www.postgresql.org/download/linux/ubuntu/).
+
+## Chạy lại và khôi phục
+
+- Giữ database và toàn bộ `demo-output` cùng nhau. Chạy lại script giữ manifest, mật khẩu sinh viên, dữ liệu nghiệp vụ và khóa phiên hiện tại. Không đặt lại mật khẩu ứng dụng nếu đã đổi trên giao diện. CSV là danh sách mật khẩu **ban đầu**.
+- Mất CSV nhưng còn manifest: chạy lại để xuất lại CSV. Mất runtime nhưng còn manifest: tạo khóa phiên mới, các phiên cũ mất hiệu lực.
+- Mất manifest trong khi DB đã có bảng: dừng, không reset DB và không tự tạo danh sách đăng nhập giả không khớp DB. Phải khôi phục manifest từ bản sao lưu. Không thể suy ra mật khẩu gốc từ hash Argon2id. Nếu muốn bỏ dữ liệu cũ để tạo bộ demo mới, cần một thao tác reset được chủ dự án cho phép riêng.
+- Manifest cũ phiên bản 1 vẫn được giữ để khớp dữ liệu cũ, không tự đổi tên tài khoản đã có. Bản clone mới với DB rỗng tự nhận tên ngẫu nhiên phiên bản 2.
+- Script không tải lại credential hoặc khóa phiên đã từng lộ trong lịch sử Git. Mỗi môi trường mới sinh một bộ riêng. Các tệp được ignore, chỉ đưa `.gitkeep` vào Git.
+- Nếu lần chạy lỗi giữa chừng, đọc thông báo rồi chạy lại sau khi xử lý nguyên nhân. Việc cài gói/đổi mật khẩu postgres không rollback toàn bộ. Khởi tạo schema và dữ liệu demo nằm trong transaction chung.
+
+Hai lệnh này cần Node 26/npm 11 tương thích, server đủ RAM để chạy `next dev`, các cổng 3000/3001 trống và sudo có thể xác thực. Script không tự đổi phiên bản Node đang dùng. Bản PostgreSQL cao hơn 18 được chấp nhận theo yêu cầu mới, nhưng vẫn cần kiểm thử tích hợp trên bản thực tế đó.
+
+## Kiểm chứng
+
+```bash
+bash -n tools/setup-postgres-ubuntu.sh
+node --test backend/tests/shared/ubuntu-setup.test.mjs
+```
+
+Kiểm tra trên Ubuntu mới: chạy hai lệnh, đăng nhập cả ba vai trò, đối chiếu 52 tài khoản trong CSV. Chạy lại setup, xác nhận dữ liệu và mật khẩu giữ nguyên. Thử thêm trường hợp PostgreSQL 18+, PostgreSQL cũ chiếm cổng 5432, DB đã có dữ liệu nhưng mất manifest. Không thực hiện thử nghiệm mất manifest/reset trên database cần giữ.

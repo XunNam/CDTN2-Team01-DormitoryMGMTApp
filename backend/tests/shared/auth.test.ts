@@ -7,6 +7,29 @@ import { createApp } from '../../src/app.js';
 import * as validation from '../../src/shared/auth/validation.js';
 import { SafeSessionStore } from '../../src/shared/auth/session-store.js';
 
+test('HTTPS tunnel preserves secure cookies and rejects a foreign browser origin', async () => {
+  const origin = 'https://viettel-idc.buitheanh.dev';
+  const app = createApp({ pool: {} as Pool, sessionSecret: 'x'.repeat(40), appOrigin: origin,
+    secureCookies: true, trustProxy: true, sessionStore: new session.MemoryStore() });
+  const server = app.listen(0, '127.0.0.1');
+  await new Promise<void>(r => server.once('listening', r));
+  const base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+  try {
+    const csrf = await fetch(`${base}/api/v1/auth/csrf`, { headers: { 'X-Forwarded-Proto': 'https' } });
+    assert.equal(csrf.status, 200);
+    const cookie = csrf.headers.get('set-cookie')!;
+    assert.match(cookie, /; Secure/);
+    assert.match(cookie, /; HttpOnly/);
+    const rejected = await fetch(`${base}/api/v1/auth/logout`, { method: 'POST',
+      headers: { 'Content-Type': 'application/json', Origin: 'https://foreign.example', 'X-Forwarded-Proto': 'https' }, body: '{}' });
+    assert.equal(rejected.status, 403);
+    assert.equal((await rejected.json()).error.code, 'ORIGIN_FORBIDDEN');
+    const accepted = await fetch(`${base}/api/v1/auth/logout`, { method: 'POST',
+      headers: { 'Content-Type': 'application/json', Origin: origin, Cookie: cookie.split(';')[0], 'X-Forwarded-Proto': 'https' }, body: '{}' });
+    assert.equal(accepted.status, 204);
+  } finally { await new Promise<void>((r, j) => server.close(e => e ? j(e) : r())); }
+});
+
 test('Short demo passwords are accepted only for explicit demo staff pairs', () => {
   const previous = process.env.DEMO_MODE;
   try {

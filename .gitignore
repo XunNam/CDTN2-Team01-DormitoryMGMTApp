@@ -32,5 +32,7 @@ designs/**/.artifact-server.log
 .aws/
 .ssh/
 
+# Generated demo credentials stay on the machine that initializes the database.
 /demo-output/*
 !/demo-output/.gitkeep
+*.env.*.tmp

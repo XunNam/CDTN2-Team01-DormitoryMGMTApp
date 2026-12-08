@@ -82,6 +82,17 @@ docker compose logs init backend frontend
 
 Nếu cổng 3000 đang được dùng, dừng ứng dụng đang chiếm cổng hoặc xem cách đổi cổng trong [hướng dẫn Docker demo](DOCKER-DEMO.md). Đây là demo HTTP cục bộ, dùng DB riêng trong Docker. Thông tin bảo vệ cấu hình và mật khẩu xem [SECURITY.md](SECURITY.md).
 
+### Ubuntu Server không Docker
+
+Sau khi clone, dùng Node.js 26/npm 11 và chạy hai lệnh sau bằng tài khoản có sudo:
+
+```bash
+bash tools/setup-postgres-ubuntu.sh --origin https://viettel-idc.buitheanh.dev
+npm run dev
+```
+
+Frontend lắng nghe `127.0.0.1:3000`, backend mặc định `127.0.0.1:3001`. Trỏ Cloudflare Tunnel cùng máy đến cổng 3000, hoặc chia path API/giao diện trên cùng hostname theo [hướng dẫn Ubuntu](UBUNTU-DEMO.md). Không truyền `--origin` nếu chỉ truy cập `http://localhost:3000`. Script cài PostgreSQL ổn định mới nhất nếu chưa có bản từ 18 trở lên, tạo database demo, tài khoản ngẫu nhiên và cấu hình kết nối. Dùng tài khoản DB `postgres` với mật khẩu `postgres@adminpostgres` theo yêu cầu cho môi trường demo. Hướng dẫn có chi tiết về đổi mật khẩu postgres hiện có, dữ liệu cần giữ và giới hạn của chế độ phát triển.
+
 ### Phát triển local với Node.js và PostgreSQL
 
 Môi trường hiện hành dùng Node.js 26 và npm 11 theo yêu cầu ngày 13/11/2026. Với fnm, kích hoạt Node trong phiên PowerShell trước khi chạy npm:
