@@ -55,7 +55,7 @@ Lần đầu có thể mất vài phút để tải image, thư viện và font.
 | BQL | Nhân sự | `bql` |
 | Sinh viên | Sinh viên | Tên không dấu, viết liền từ họ tên (ví dụ `nguyenvana`) |
 
-ADMIN dùng `admin` / `admin`, tên hiển thị Admin. BQL dùng `bql` / `bql`, tên hiển thị BQL. Sinh viên có họ tên tiếng Việt được sinh ngẫu nhiên, tên đăng nhập không dấu viết liền và không trùng nhau. Mật khẩu sinh viên ngẫu nhiên riêng. Mở **`demo-output/accounts.csv`** trên máy đang chạy để xem mật khẩu và phòng ban đầu. File này được tạo tự động, không có trên GitHub. Mỗi môi trường dựng mới có bộ tên và mật khẩu sinh viên riêng.
+ADMIN (`admin`), BQL (`bql`) và 50 sinh viên đều được sinh mật khẩu ngẫu nhiên mạnh riêng. Mở **`demo-output/accounts.csv`** trên máy đang chạy để xem mật khẩu và phòng ban đầu. File này được tạo tự động, không có trên GitHub. Mỗi môi trường dựng mới có bộ tên và mật khẩu riêng.
 
 Bộ demo có 20 phòng tòa I, mỗi phòng 6 chỗ. Có 40 sinh viên được xếp phòng ngẫu nhiên phù hợp giới tính và 10 sinh viên chưa có đơn đăng ký để thực hiện demo. Trong CSV, tìm trạng thái **Chưa đăng ký** để chọn tài khoản gửi đơn. Kỳ đăng ký đang mở, 40 hồ sơ ở trạng thái đã xếp phòng để tiếp tục demo nhận phòng và thu phí.
 
@@ -108,25 +108,37 @@ Nếu cổng 3000 đang được dùng, dừng ứng dụng đang chiếm cổng
 
 Lưu ý này áp dụng khi **dựng môi trường mới**, không phải mỗi lần chạy lại ứng dụng. Với môi trường demo đã setup thành công, giữ PostgreSQL, database và `demo-output` để tiếp tục sử dụng. Bản thân script vẫn có khả năng nhận diện và dùng PostgreSQL từ phiên bản 18 trở lên, nhưng quy trình cài mới trong README ưu tiên máy sạch để tránh xung đột cấu hình và ảnh hưởng tài khoản `postgres` đang được dùng.
 
-Sau khi chuẩn bị môi trường, clone dự án, vào thư mục gốc và chạy hai lệnh sau bằng tài khoản có sudo. Không thêm `sudo` trước toàn bộ lệnh setup:
+Sau khi chuẩn bị môi trường (Node.js 26, PostgreSQL 18 đã cài sẵn hoặc sẽ được script cài từ PGDG), clone dự án, vào thư mục gốc và chạy bằng tài khoản có sudo (không thêm `sudo` trước toàn bộ lệnh):
+
+Chạy chế độ phát triển cục bộ / tunnel:
 
 ```bash
 bash tools/setup-postgres-ubuntu.sh --origin https://[domain]
 npm run dev
 ```
 
-Frontend lắng nghe `127.0.0.1:3000`, backend mặc định `127.0.0.1:3001`. Trỏ Cloudflare Tunnel cùng máy đến cổng 3000, hoặc chia path API/giao diện trên cùng hostname theo [hướng dẫn Ubuntu](UBUNTU-DEMO.md). Không truyền `--origin` nếu chỉ truy cập `http://localhost:3000`. Script cài PostgreSQL ổn định mới nhất nếu chưa có bản từ 18 trở lên, tạo database demo, tài khoản ngẫu nhiên và cấu hình kết nối. Dùng tài khoản DB `postgres` với mật khẩu `postgres@adminpostgres` theo yêu cầu cho môi trường demo. Hướng dẫn có chi tiết về đổi mật khẩu postgres hiện có, dữ liệu cần giữ và giới hạn của chế độ phát triển.
+Hoặc dựng và chạy bản **production** trên Ubuntu Server LTS chỉ qua đúng **3 file**:
+
+```bash
+bash tools/setup-postgres-ubuntu.sh --origin https://[domain]
+bash tools/build-production.sh
+bash tools/start-production.sh
+```
+
+Mặc định 3 script khóa chặt **Node.js 26** và **PostgreSQL 18** để bảo đảm tái lập ổn định. Nếu máy chủ dùng Node.js `> 26` hoặc PostgreSQL `> 18`, truyền thêm `--allow-newer-versions` cho cả 3 script (lưu ý có cảnh báo nguy cơ không tương thích/lỗi build hoặc runtime).
+
+Frontend lắng nghe `127.0.0.1:3000`, backend mặc định `127.0.0.1:3001`. Trỏ Cloudflare Tunnel cùng máy đến cổng 3000, hoặc chia path API/giao diện trên cùng hostname theo [hướng dẫn Ubuntu](UBUNTU-DEMO.md). Không truyền `--origin` nếu chỉ chạy dev cục bộ qua `http://localhost:3000` (bản production bắt buộc `--origin https://[domain]`). Script tạo role DB ít quyền riêng `dormflow_app` với mật khẩu ngẫu nhiên, không đổi mật khẩu superuser `postgres` và sinh `demo-output/accounts.csv` chứa mật khẩu ngẫu nhiên cho cả 52 tài khoản.
 
 ### Build và chạy production trên Ubuntu
 
-Để chuyển từ demo dev sang bản production trên Ubuntu, dừng `npm run dev` rồi chạy tại gốc dự án:
+Để chuyển từ demo dev sang bản production trên Ubuntu (hoặc chạy trực tiếp production sau bước `setup-postgres-ubuntu.sh --origin https://[domain]`), dừng `npm run dev` (nếu đang chạy) rồi chạy tại gốc dự án:
 
 ```bash
 bash tools/build-production.sh
 bash tools/start-production.sh
 ```
 
-Lệnh build xử lý cả backend và frontend. Lệnh start chạy cả hai cùng lúc, frontend ở `127.0.0.1:3000` và backend ở `127.0.0.1:3001`. Nhấn Ctrl+C để dừng cả hai. Giữ cấu hình HTTPS của Cloudflare và xem [hướng dẫn Ubuntu](UBUNTU-DEMO.md) để biết yêu cầu cấu hình, cập nhật mã và giới hạn chạy trong phiên SSH.
+Lệnh build kiểm tra Node.js 26 (hoặc `--allow-newer-versions`), từ chối `NEXT_PUBLIC_DEMO_MODE=true`, rồi build lần lượt backend và frontend. Lệnh start kiểm tra bản build, cấu hình HTTPS (`APP_ORIGIN=https://...`, `COOKIE_SECURE=true`, `TRUST_PROXY=true`), từ chối `DEMO_MODE=true` hoặc user DB `postgres`, rồi chạy cả hai trên `127.0.0.1:3000` và `127.0.0.1:3001`. Nhấn Ctrl+C để dừng cả hai. Giữ cấu hình HTTPS của Cloudflare và xem [hướng dẫn Ubuntu](UBUNTU-DEMO.md) để biết yêu cầu cấu hình, cập nhật mã và giới hạn chạy trong phiên SSH.
 
 Các lệnh kiểm tra PostgreSQL/backend/frontend và script gỡ PostgreSQL độc lập tại `tools/uninstall-postgres-ubuntu.sh` được mô tả trong [hướng dẫn Ubuntu](UBUNTU-DEMO.md). Script gỡ mặc định chỉ xem trước, chế độ `--purge-data` xóa toàn bộ database thuộc phạm vi quản lý, cần sao lưu trước khi dùng.
 

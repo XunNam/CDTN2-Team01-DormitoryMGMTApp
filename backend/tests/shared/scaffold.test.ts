@@ -26,20 +26,30 @@ async function withHttp(app: express.Express, work: (base: string) => Promise<vo
   finally { await new Promise<void>((resolve, reject) => server.close(error => error ? reject(error) : resolve())); }
 }
 
-test('health is scaffold liveness only and does not create a session cookie', async () => {
+test('health is scaffold liveness only, emits security headers and API routes enforce no-store', async () => {
   const app = createApp({ pool: fakeDb(undefined), sessionSecret: 'a'.repeat(40), appOrigin: 'http://localhost:3000', secureCookies: false, sessionStore: new session.MemoryStore() });
-  await withHttp(app, async base => {
-    const res = await fetch(`${base}/health`);
-    assert.equal(res.status, 200);
-    assert.deepEqual(await res.json(), { data: { status: 'ok', scope: 'backend-scaffold' } });
-    assert.equal(res.headers.get('set-cookie'), null);
-    const protectedRes = await fetch(`${base}/api/v1/admin/accounts`);
-    assert.equal(protectedRes.status, 401);
-    assert.equal((await protectedRes.json() as { error: { code: string } }).error.code, 'AUTH_REQUIRED');
-    const csrfRes = await fetch(`${base}/api/v1/auth/csrf`);
-    assert.equal(csrfRes.status, 200);
-    assert.match((await csrfRes.json() as { data: { csrfToken: string } }).data.csrfToken, /^[0-9a-f]{64}$/);
-  });
+  try {
+    await withHttp(app, async base => {
+      const res = await fetch(`${base}/health`);
+      assert.equal(res.status, 200);
+      assert.deepEqual(await res.json(), { data: { status: 'ok', scope: 'backend-scaffold' } });
+      assert.equal(res.headers.get('set-cookie'), null);
+      assert.equal(res.headers.get('x-content-type-options'), 'nosniff');
+      assert.equal(res.headers.get('x-frame-options'), 'DENY');
+      assert.equal(res.headers.get('referrer-policy'), 'no-referrer');
+      assert.match(res.headers.get('content-security-policy') ?? '', /frame-ancestors 'none'/);
+      const protectedRes = await fetch(`${base}/api/v1/admin/accounts`);
+      assert.equal(protectedRes.status, 401);
+      assert.equal(protectedRes.headers.get('cache-control'), 'no-store');
+      assert.equal((await protectedRes.json() as { error: { code: string } }).error.code, 'AUTH_REQUIRED');
+      const csrfRes = await fetch(`${base}/api/v1/auth/csrf`);
+      assert.equal(csrfRes.status, 200);
+      assert.equal(csrfRes.headers.get('cache-control'), 'no-store');
+      assert.match((await csrfRes.json() as { data: { csrfToken: string } }).data.csrfToken, /^[0-9a-f]{64}$/);
+    });
+  } finally {
+    app.locals.closeRateLimiters?.();
+  }
 });
 
 test('unsafe requests reject missing/wrong Origin and missing synchronizer token', async () => {

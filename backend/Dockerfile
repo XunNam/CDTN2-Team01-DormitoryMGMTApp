@@ -9,11 +9,13 @@ RUN npm run build && npm prune --omit=dev
 
 FROM node:26-bookworm-slim AS runtime
 WORKDIR /app/backend
-COPY --from=build /app/backend/node_modules ./node_modules
-COPY --from=build /app/backend/dist ./dist
-COPY backend/package.json ./
-COPY backend/tools/demo-data.mjs backend/tools/demo-init.mjs backend/tools/docker-start.mjs ./tools/
-COPY SQL/schema.sql /app/SQL/schema.sql
+RUN chown node:node /app/backend
+COPY --from=build --chown=node:node /app/backend/node_modules ./node_modules
+COPY --from=build --chown=node:node /app/backend/dist ./dist
+COPY --chown=node:node backend/package.json ./
+COPY --chown=node:node backend/tools/demo-data.mjs backend/tools/demo-init.mjs backend/tools/docker-start.mjs ./tools/
+COPY --chown=node:node SQL/schema.sql /app/SQL/schema.sql
 ENV HOST=0.0.0.0
+USER node
 EXPOSE 3001
 CMD ["node", "tools/docker-start.mjs"]

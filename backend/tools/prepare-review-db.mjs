@@ -32,7 +32,7 @@ try {
       bqlId = result.rows[0].id;
       await client.query('COMMIT');
     } finally { client.release(); }
-    await writeFile(new URL('../.env.test', import.meta.url), `TEST_DATABASE_URL=${url}\nMANAGEMENT_TEST_ACCOUNT_ID=${bqlId}\n`, { flag:'wx' });
+    await writeFile(new URL('../.env.test', import.meta.url), `TEST_DATABASE_URL=${url}\nMANAGEMENT_TEST_ACCOUNT_ID=${bqlId}\n`, { flag: 'wx', mode: 0o600 });
     console.log(`Prepared isolated schema ${schema}; wrote ignored backend/.env.test. No public data changed.`);
   } finally { await testPool.end(); }
 } finally { await pool.end(); }

@@ -3,6 +3,7 @@
 import argon2 from 'argon2';
 import type { Pool, PoolClient } from 'pg';
 import type { Actor, SessionIdentity } from '../../shared/auth/types.js';
+import { defaultArgon2Limiter } from '../../shared/auth/rate-limit.js';
 import { withBusinessTransaction } from '../../shared/db/transaction.js';
 import { AppError } from '../../shared/http/errors.js';
 import type { PageMeta } from '../../shared/http/response.js';
@@ -16,7 +17,9 @@ export interface Page<T> { data: T[]; meta: PageMeta }
 const ARGON2_OPTIONS = { type: argon2.argon2id, memoryCost: 65536, timeCost: 3, parallelism: 1, hashLength: 64 } as const;
 
 export interface AdminServiceDeps { hashPassword: (password: string) => Promise<string> }
-export const defaultDeps: AdminServiceDeps = { hashPassword: password => argon2.hash(password, ARGON2_OPTIONS) };
+export const defaultDeps: AdminServiceDeps = {
+  hashPassword: password => defaultArgon2Limiter.run(() => argon2.hash(password, ARGON2_OPTIONS)),
+};
 
 const notFound = (): AppError => new AppError(404, 'NOT_FOUND', 'Không tìm thấy tài nguyên.');
 

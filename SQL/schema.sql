@@ -160,7 +160,7 @@ CREATE INDEX residence_room_status_idx ON residence_records(room_id,status);
 CREATE INDEX residence_student_allocated_idx ON residence_records(student_id,allocated_at DESC,id);
 CREATE INDEX receipts_status_created_idx ON room_fee_receipts(status,created_at DESC,id);
 
-CREATE VIEW room_availability AS
+CREATE VIEW room_availability WITH (security_invoker = true) AS
 SELECT r.*, b.code AS building_code, b.name AS building_name,
        count(rr.id)::integer AS allocated_places,
        (r.capacity-count(rr.id))::integer AS available_places
@@ -174,9 +174,9 @@ BEGIN
 END $$;
 CREATE FUNCTION require_business_lock() RETURNS trigger LANGUAGE plpgsql AS $$
 BEGIN
-    IF current_setting('transaction_isolation')<>'read committed' OR NOT EXISTS (
-      SELECT 1 FROM pg_locks WHERE locktype='advisory' AND pid=pg_backend_pid()
-       AND database=(SELECT oid FROM pg_database WHERE datname=current_database())
+    IF pg_catalog.current_setting('transaction_isolation')<>'read committed' OR NOT EXISTS (
+      SELECT 1 FROM pg_catalog.pg_locks WHERE locktype='advisory' AND pid=pg_catalog.pg_backend_pid()
+       AND database=(SELECT oid FROM pg_catalog.pg_database WHERE datname=pg_catalog.current_database())
        AND classid=724006::oid AND objid=1::oid AND objsubid=2
        AND mode='ExclusiveLock' AND granted) THEN
         RAISE EXCEPTION USING ERRCODE='23514',MESSAGE='BUSINESS_LOCK_REQUIRED';

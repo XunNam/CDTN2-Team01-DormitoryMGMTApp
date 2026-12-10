@@ -1,5 +1,5 @@
 import { randomBytes } from 'node:crypto';
-import { mkdir, readFile, writeFile, link, unlink, rename } from 'node:fs/promises';
+import { chmod, link, mkdir, readFile, rename, unlink, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import pg from 'pg';
@@ -34,11 +34,12 @@ export async function initializeDatabase(client, manifest, schemaSql) {
 }
 
 export async function run() {
-  if (process.env.DEMO_MODE !== 'true' || !process.env.DATABASE_URL) {
-    throw new Error('Demo initialization requires DEMO_MODE=true and a dedicated DATABASE_URL');
+  if ((process.env.DEMO_INIT !== 'true' && process.env.DEMO_MODE !== 'true') || !process.env.DATABASE_URL) {
+    throw new Error('Demo initialization requires DEMO_INIT=true and a dedicated DATABASE_URL');
   }
   const output = resolve(process.env.DEMO_OUTPUT_DIR ?? '/demo-output');
-  await mkdir(output, { recursive: true });
+  await mkdir(output, { recursive: true, mode: 0o700 });
+  await chmod(output, 0o700);
   const file = resolve(output, 'manifest.json');
   let manifest;
   try { manifest = JSON.parse(await readFile(file, 'utf8')); }

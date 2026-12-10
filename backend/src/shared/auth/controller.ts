@@ -5,6 +5,7 @@ import type { SessionIdentity } from './types.js';
 import { AppError } from '../http/errors.js';
 import { sendData } from '../http/response.js';
 import { resolveActor } from './guard.js';
+import { tooManyRequests, type AuthRateLimiters } from './rate-limit.js';
 import { requireCsrfToken } from './security.js';
 import * as validation from './validation.js';
 import * as service from './service.js';
@@ -29,23 +30,51 @@ async function replaceSession(req: Request, res: Response, identity?: SessionIde
     throw error;
   }
 }
-export async function getCsrfToken(req: Request, res: Response, pool: Pool) {
+export async function getCsrfToken(req: Request, res: Response, pool: Pool, rateLimiters?: AuthRateLimiters) {
   validation.getCsrfToken(req.query);
   res.set('Cache-Control', 'no-store');
   if (req.session.identity) {
     try { await resolveActor(pool, req.session.identity); }
     catch (error) {
       if (!(error instanceof AppError) || error.status !== 401) throw error;
+      if (rateLimiters) {
+        const decision = rateLimiters.csrfNewSessionPerIp.consume(req.ip || 'unknown');
+        if (!decision.allowed) tooManyRequests(res, decision.retryAfterSec);
+      }
       await replaceSession(req, res);
     }
   }
-  req.session.csrfToken ??= randomBytes(32).toString('hex');
+  if (!req.session.csrfToken) {
+    if (rateLimiters) {
+      const decision = rateLimiters.csrfNewSessionPerIp.consume(req.ip || 'unknown');
+      if (!decision.allowed) tooManyRequests(res, decision.retryAfterSec);
+    }
+    req.session.csrfToken = randomBytes(32).toString('hex');
+  }
   await save(req);
   sendData(res, 200, { csrfToken: req.session.csrfToken });
 }
-export async function login(req: Request, res: Response, pool: Pool) {
+export async function login(req: Request, res: Response, pool: Pool, rateLimiters?: AuthRateLimiters) {
+  if (rateLimiters) {
+    const ipDecision = rateLimiters.loginPerIp.consume(req.ip || 'unknown');
+    if (!ipDecision.allowed) tooManyRequests(res, ipDecision.retryAfterSec);
+  }
   const input = validation.login(req.query, req.body);
-  const account = await service.login(pool, input);
+  const accountKey = `${input.accountType}:${input.identifier}`;
+  if (rateLimiters) {
+    const accountDecision = rateLimiters.loginFailedPerAccount.check(accountKey);
+    if (!accountDecision.allowed) tooManyRequests(res, accountDecision.retryAfterSec);
+  }
+  let account;
+  try {
+    account = await service.login(pool, input, rateLimiters?.argon2);
+  } catch (error) {
+    if (rateLimiters && error instanceof AppError && ['INVALID_CREDENTIALS', 'ACCOUNT_LOCKED'].includes(error.code)) {
+      rateLimiters.loginFailedPerAccount.consume(accountKey);
+    }
+    throw error;
+  }
+  rateLimiters?.loginFailedPerAccount.reset(accountKey);
   await replaceSession(req, res, { actorKind: input.accountType, accountId: account.id,
     sessionVersion: account.session_version, lastSeenAt: Date.now() });
   res.set('Cache-Control', 'no-store');
@@ -60,10 +89,14 @@ export async function logout(req: Request, res: Response, pool: Pool) {
   await destroy(req);
   res.status(204).end();
 }
-export async function changePassword(req: Request, res: Response, pool: Pool) {
-  const input = validation.changePassword(req.query, req.body);
+export async function changePassword(req: Request, res: Response, pool: Pool, rateLimiters?: AuthRateLimiters) {
   const identity = req.session.identity!;
-  const version = await service.changePassword(pool, identity, input);
+  if (rateLimiters) {
+    const decision = rateLimiters.changePasswordPerAccount.consume(res.locals.actor?.accountId ?? identity.accountId);
+    if (!decision.allowed) tooManyRequests(res, decision.retryAfterSec);
+  }
+  const input = validation.changePassword(req.query, req.body);
+  const version = await service.changePassword(pool, identity, input, rateLimiters?.argon2);
   await replaceSession(req, res, { ...identity, sessionVersion: version, lastSeenAt: Date.now() });
   res.status(204).end();
 }

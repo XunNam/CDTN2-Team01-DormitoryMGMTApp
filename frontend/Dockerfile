@@ -4,7 +4,7 @@ RUN npm install --global npm@11.21.3
 COPY frontend/package.json frontend/package-lock.json ./
 RUN npm ci
 COPY frontend/ ./
-ENV NEXT_TELEMETRY_DISABLED=1 NEXT_PUBLIC_DEMO_MODE=true
+ENV NEXT_TELEMETRY_DISABLED=1 NEXT_PUBLIC_DEMO_MODE=false
 ENV BACKEND_ORIGIN=http://backend:3001
 RUN mkdir -p public && npm run build && npm prune --omit=dev --no-audit --no-fund
 

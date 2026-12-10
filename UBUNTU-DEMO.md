@@ -1,6 +1,6 @@
 # Demo Ubuntu không Docker
 
-Script dành cho bản clone mới trên Ubuntu Server có systemd, Node.js **26**, npm **từ 11 trở lên**, quyền sudo và mạng đến npm/PGDG. Chạy bằng tài khoản sở hữu bản clone, không chạy toàn bộ script bằng sudo. Không cần cài riêng PostgreSQL trước.
+Script dành cho bản clone mới trên Ubuntu Server LTS có systemd, Node.js **26** (mặc định khóa phiên bản 26), npm **từ 11 trở lên**, quyền sudo và mạng đến npm/PGDG. Chạy bằng tài khoản sở hữu bản clone, không chạy toàn bộ script bằng sudo. Hỗ trợ PostgreSQL **18** đã cài sẵn nhưng chưa cấu hình (hoặc tự cài PostgreSQL 18 từ PGDG nếu chưa có). Nếu dùng Node.js `> 26` hoặc PostgreSQL `> 18`, thêm cờ `--allow-newer-versions` (có cảnh báo rủi ro không tương thích).
 
 ## Chuẩn bị môi trường sạch
 
@@ -10,21 +10,26 @@ Theo quy trình dựng mới của dự án, nếu máy đã có PostgreSQL, c�
 
 Đây là yêu cầu chuẩn bị môi trường sạch cho lần dựng mới. Về kỹ thuật, script vẫn hỗ trợ PostgreSQL đã cài từ phiên bản 18 trở lên như mô tả bên dưới. Sau khi demo đã setup thành công, không gỡ PostgreSQL mỗi lần chạy lại setup hoặc `npm run dev`. Giữ database và thư mục `demo-output` cùng nhau để bảo toàn tài khoản và dữ liệu.
 
-## Hai lệnh sau khi clone và vào thư mục dự án
+## Quy trình 3 file trên Ubuntu Server LTS
 
-Nếu mở trình duyệt ngay trên máy chạy:
+Sau khi clone dự án về Ubuntu Server LTS (đã có Node.js 26 và PostgreSQL 18 cài sẵn hoặc để script tự cài):
+
+1. Nếu chỉ mở trình duyệt cục bộ ở chế độ dev (`npm run dev`):
 
 ```bash
 bash tools/setup-postgres-ubuntu.sh
 npm run dev
 ```
 
-Để truy cập qua Cloudflare Tunnel với hostname đã chọn:
+2. Để triển khai **production** qua Cloudflare Tunnel (chỉ dùng đúng **3 file**):
 
 ```bash
 bash tools/setup-postgres-ubuntu.sh --origin https://viettel-idc.buitheanh.dev
-npm run dev
+bash tools/build-production.sh
+bash tools/start-production.sh
 ```
+
+> Nếu máy chủ đang cài Node.js mới hơn 26 hoặc PostgreSQL mới hơn 18, truyền thêm `--allow-newer-versions` vào cả 3 lệnh trên. Script sẽ in cảnh báo tương thích vì đồ án được khóa và kiểm chứng trên Node.js 26 / PostgreSQL 18.
 
 Mở `https://viettel-idc.buitheanh.dev/login` sau khi tunnel hoạt động. Frontend lắng nghe `127.0.0.1:3000`, backend mặc định `127.0.0.1:3001`. Không cần mở cổng 3000/3001 từ Internet. Chạy cloudflared trên cùng máy, trỏ service đến `http://127.0.0.1:3000`. Next.js tự chuyển `/api/v1` sang backend nội bộ, trình duyệt vẫn dùng cùng origin nên không cần bật CORS liên miền.
 
@@ -69,14 +74,14 @@ Khi cập nhật bản vá Next.js đã được kiểm tra và đưa lên GitHu
 
 1. Kiểm tra Ubuntu, Node 26/npm >=11 và `.env`. Từ chối ghi đè cấu hình có sẵn không do script quản lý. Nếu có cấu hình cũ, tự sao lưu rồi chuyển nó sang nơi riêng trước khi chạy. Cũng kiểm tra `.env.local` và `.env.development*` của frontend vì chúng ưu tiên hơn `.env`.
 2. Chạy `npm ci` tại root, backend và frontend bằng tài khoản hiện tại. Các thư mục node_modules được dựng lại theo lockfile. Không cài npm bằng sudo.
-3. Chọn cluster PostgreSQL cài qua công cụ Ubuntu có major cao nhất từ 18 trở lên. Nếu có nhiều cluster cùng major, chọn tên xếp trước theo thứ tự chữ. Hiển thị cluster/cổng đã chọn. Nếu cluster này đang dừng thì khởi động nó.
-4. Nếu chưa có cluster phù hợp, thêm kho APT chính thức PGDG và chọn major ổn định mới nhất có gói cho Ubuntu tại lúc chạy. Bỏ qua alpha/beta/RC. Giữ các cluster cũ hơn nguyên trạng, không nâng cấp hay chuyển dữ liệu của chúng. Có thể dùng cổng khác 5432 nếu cổng đó đã bị cluster cũ chiếm.
-5. Đặt mật khẩu của tài khoản DB `postgres` trên cluster được chọn thành `postgres@adminpostgres` theo yêu cầu. **Việc này thay mật khẩu hiện tại của postgres trên cluster đó**, nên ứng dụng khác dùng cùng tài khoản cần cập nhật thông tin kết nối. Tạo database `dormflow_demo` nếu chưa có.
-6. Thêm quy tắc SCRAM dành riêng cho `dormflow_demo`/`postgres` từ `127.0.0.1`. Sao lưu `pg_hba.conf` thành tệp có đuôi `.dormflow-before` trước lần sửa đầu. Không bật truy cập PostgreSQL từ Internet. Nếu PostgreSQL cũ không cho OS user postgres đăng nhập bằng socket/peer hoặc đã tắt TCP loopback, script dừng để người vận hành xử lý cấu hình tùy biến.
-7. Dùng bộ tạo dữ liệu từ commit `870d2bf` và `SQL/schema.sql`. Tạo 10 bảng cùng view, hàm, trigger và ràng buộc theo snapshot. Dữ liệu gồm ADMIN `admin/admin`, BQL `bql/bql`, 50 sinh viên với tên Việt giả ngẫu nhiên, tên đăng nhập không dấu viết liền, mật khẩu ngẫu nhiên riêng. Giữ 20 phòng, 40 hồ sơ được xếp phòng và 10 sinh viên chưa đăng ký. Kỳ đăng ký mở.
-8. Sinh ba tệp đúng tên hiện có của dự án: `demo-output/accounts.csv`, `demo-output/manifest.json`, `demo-output/runtime.json`. Các tên `account.csv`, `maniest.json`, `runtimme.json` trong yêu cầu được hiểu là ba tệp này. Không tạo các bản sao khác tên để tránh lệch với Docker.
-9. Sinh `backend/.env` và `frontend/.env`, tự URL-encode ký tự `@` trong mật khẩu DB. Bật cờ demo ở cả hai phía để đăng nhập được bằng mật khẩu nhân sự ngắn. Lấy SESSION_SECRET từ runtime.json để giữ khóa phiên khi chạy lại. Đặt quyền 0600 cho cấu hình và ba tệp demo.
-10. Chạy `db:check` bằng đúng cấu hình backend vừa tạo. Lệnh này kiểm tra kết nối và các đối tượng DB cần thiết, không thay thế kiểm thử trình duyệt hoặc toàn bộ nghiệp vụ.
+3. Chọn cluster PostgreSQL cài qua công cụ Ubuntu có major **18** (hoặc `>= 18` nếu truyền `--allow-newer-versions`, kèm cảnh báo). Nếu có nhiều cluster cùng major, chọn tên xếp trước theo thứ tự chữ. Hiển thị cluster/cổng đã chọn. Nếu cluster này đang dừng thì khởi động nó.
+4. Nếu chưa có cluster phù hợp, thêm kho APT chính thức PGDG (đối chiếu SHA-256 khóa `ACCC4CF8.asc` trước khi cài) và cài `postgresql-18` (hoặc bản ổn định mới nhất nếu truyền `--allow-newer-versions`). Giữ các cluster cũ hơn nguyên trạng, không nâng cấp hay chuyển dữ liệu của chúng. Có thể dùng cổng khác 5432 nếu cổng đó đã bị cluster cũ chiếm.
+5. Tạo role sở hữu `dormflow_owner` (không đăng nhập, không superuser) và role chạy ứng dụng `dormflow_app` (ít quyền, mật khẩu CSPRNG 32 byte ngẫu nhiên), tạo database `dormflow_demo` thuộc sở hữu `dormflow_owner`. **Không thay đổi mật khẩu tài khoản superuser `postgres`.**
+6. Áp dụng `SQL/schema.sql` dưới quyền `dormflow_owner`, cấp quyền tối thiểu (`SELECT/INSERT/UPDATE` trên 9 bảng nghiệp vụ, thêm `DELETE` riêng cho `sessions`, `SELECT` trên `room_availability`, `EXECUTE` trên hàm) cho `dormflow_app`. Thêm quy tắc `hostssl` (khi PostgreSQL bật SSL) hoặc `host` SCRAM dành riêng cho `dormflow_demo`/`dormflow_app` từ `127.0.0.1/32` vào `pg_hba.conf`. Sao lưu `pg_hba.conf` thành tệp có đuôi `.dormflow-before` trước lần sửa đầu. Không bật truy cập PostgreSQL từ Internet.
+7. Dùng bộ tạo dữ liệu phiên bản 3 từ `SQL/schema.sql`. Tạo 10 bảng cùng view, hàm, trigger và ràng buộc theo snapshot. Dữ liệu gồm ADMIN (`admin`), BQL (`bql`) và 50 sinh viên với tên Việt giả ngẫu nhiên, tên đăng nhập không dấu viết liền — **tất cả 52 tài khoản đều có mật khẩu ngẫu nhiên mạnh riêng**. Giữ 20 phòng, 40 hồ sơ được xếp phòng và 10 sinh viên chưa đăng ký. Kỳ đăng ký mở.
+8. Sinh ba tệp đúng tên hiện có của dự án trong `demo-output/` (quyền thư mục `0700`, quyền file `0600`): `demo-output/accounts.csv`, `demo-output/manifest.json`, `demo-output/runtime.json`.
+9. Sinh `backend/.env` và `frontend/.env` với quyền `0600`, dùng user `dormflow_app`, bật `sslmode=require` (kèm `uselibpqcompat=true`) khi SSL bật, đặt `DEMO_MODE=false` và `NEXT_PUBLIC_DEMO_MODE=false`, và lấy `SESSION_SECRET` từ `runtime.json`.
+10. Chạy `db:check` bằng đúng cấu hình backend vừa tạo. Lệnh này kiểm tra kết nối của `dormflow_app` và các đối tượng DB cần thiết.
 
 Nguồn cài đặt: [PostgreSQL trên Ubuntu](https://www.postgresql.org/download/linux/ubuntu/).
 

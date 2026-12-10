@@ -1,7 +1,7 @@
 import { randomBytes, randomInt, randomUUID } from 'node:crypto';
 import argon2 from 'argon2';
 
-export const demoVersion = 2;
+export const demoVersion = 3;
 export const passwordOptions = { type: argon2.argon2id, memoryCost: 65536, timeCost: 3, parallelism: 1, hashLength: 64 };
 const tables = ['student_profiles', 'student_accounts', 'staff_accounts', 'buildings', 'rooms',
   'applications', 'residence_records', 'room_fee_receipts', 'sessions'];
@@ -48,12 +48,11 @@ export function createManifest() {
     selected.forEach((student, i) => { student.roomId = spaces[i].id; });
   }
   return { version: demoVersion, createdAt: new Date().toISOString(), buildingId: randomUUID(),
-    accounts: [{ ...account('ADMIN', 'admin', 'Admin'), password: 'admin' },
-      { ...account('BQL', 'bql', 'BQL'), password: 'bql' }, ...students], rooms };
+    accounts: [account('ADMIN', 'admin', 'Admin'), account('BQL', 'bql', 'BQL'), ...students], rooms };
 }
 
 export function validateManifest(manifest) {
-  if (![1, demoVersion].includes(manifest?.version) || manifest.accounts?.length !== 52 || manifest.rooms?.length !== 20) {
+  if (![1, 2, demoVersion].includes(manifest?.version) || manifest.accounts?.length !== 52 || manifest.rooms?.length !== 20) {
     throw new Error('Invalid demo manifest. Restore the original demo-output directory.');
   }
   const students = manifest.accounts.filter(a => a.role === 'SV');

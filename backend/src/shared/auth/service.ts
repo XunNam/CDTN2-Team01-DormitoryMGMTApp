@@ -4,21 +4,26 @@ import type { Pool } from 'pg';
 import type { ActorKind, SessionIdentity } from './types.js';
 import { AppError } from '../http/errors.js';
 import { withBusinessTransaction } from '../db/transaction.js';
+import { Argon2Limiter, defaultArgon2Limiter } from './rate-limit.js';
 import * as repo from './repository.js';
 
 export const passwordOptions = { type: argon2.argon2id, memoryCost: 65536, timeCost: 3, parallelism: 1, hashLength: 64 } as const;
 let dummyHash: Promise<string> | undefined;
-const dummy = () => dummyHash ??= argon2.hash(randomBytes(32), passwordOptions);
+const dummy = (limiter: Argon2Limiter) => dummyHash ??= limiter.run(() => argon2.hash(randomBytes(32), passwordOptions));
 export function identityDto(kind: ActorKind, account: repo.Credential) {
   return { actorKind: kind, accountId: account.id, role: account.role, identifier: account.identifier,
     displayName: account.display_name, studentId: account.student_id };
 }
-export async function login(pool: Pool, input: { accountType: ActorKind; identifier: string; password: string }) {
-  const fallback = await dummy();
+export async function login(
+  pool: Pool,
+  input: { accountType: ActorKind; identifier: string; password: string },
+  limiter: Argon2Limiter = defaultArgon2Limiter,
+) {
+  const fallback = await dummy(limiter);
   // Credential verification is the login-specific pre-lock read allowed by SQL/04.
   // Expensive Argon2 work must not serialize every business writer.
   const candidate = await repo.findCredential(pool, input.accountType, input.identifier);
-  const valid = await argon2.verify(candidate?.password_hash ?? fallback, input.password);
+  const valid = await limiter.run(() => argon2.verify(candidate?.password_hash ?? fallback, input.password));
   if (!candidate || !valid) throw new AppError(401, 'INVALID_CREDENTIALS', 'Thông tin đăng nhập không đúng.');
   const client = await pool.connect();
   let begun = false;
@@ -45,14 +50,30 @@ export async function getCurrentIdentity(pool: Pool, identity: SessionIdentity) 
   if (!account) throw new AppError(401, 'SESSION_EXPIRED', 'Phiên đăng nhập đã hết hạn.');
   return identityDto(identity.actorKind, account);
 }
-export async function changePassword(pool: Pool, identity: SessionIdentity, input: { currentPassword: string; newPassword: string }) {
-  const hash = await argon2.hash(input.newPassword, passwordOptions);
+export async function changePassword(
+  pool: Pool,
+  identity: SessionIdentity,
+  input: { currentPassword: string; newPassword: string },
+  limiter: Argon2Limiter = defaultArgon2Limiter,
+) {
+  // Verify current password and hash the new one outside the global advisory lock so
+  // repeated or slow Argon2 work cannot stall unrelated business transactions.
+  const candidate = await repo.findCredential(pool, identity.actorKind, identity.accountId, true);
+  if (!candidate || candidate.session_version !== identity.sessionVersion) {
+    throw new AppError(401, 'SESSION_EXPIRED', 'Phiên đăng nhập không hợp lệ hoặc đã hết hạn.');
+  }
+  if (candidate.is_locked) {
+    throw new AppError(401, 'ACCOUNT_LOCKED', 'Tài khoản đã bị khóa.');
+  }
+  const valid = await limiter.run(() => argon2.verify(candidate.password_hash, input.currentPassword));
+  if (!valid) throw new AppError(422, 'PASSWORD_INCORRECT', 'Mật khẩu hiện tại không đúng.');
+  if (input.currentPassword === input.newPassword) throw new AppError(422, 'PASSWORD_UNCHANGED', 'Mật khẩu mới phải khác mật khẩu hiện tại.');
+  const hash = await limiter.run(() => argon2.hash(input.newPassword, passwordOptions));
   return withBusinessTransaction(pool, identity, async (client, actor) => {
     const account = await repo.findCredential(client, actor.actorKind, actor.accountId, true);
-    if (!account || !await argon2.verify(account.password_hash, input.currentPassword)) {
+    if (!account || account.password_hash !== candidate.password_hash) {
       throw new AppError(422, 'PASSWORD_INCORRECT', 'Mật khẩu hiện tại không đúng.');
     }
-    if (input.currentPassword === input.newPassword) throw new AppError(422, 'PASSWORD_UNCHANGED', 'Mật khẩu mới phải khác mật khẩu hiện tại.');
     return repo.updatePassword(client, actor.actorKind, actor.accountId, hash);
   });
 }

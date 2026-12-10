@@ -65,11 +65,12 @@ JS
 echo 'PASS: missing builds fail before any service starts'
 
 cat > "$fixture/backend/.env" <<'ENV'
-DATABASE_URL=postgresql://test-only@127.0.0.1:5432/not-used
+DATABASE_URL=postgresql://dormflow_app:StrongTestPassword1234567890abcd@127.0.0.1:5432/dormflow_demo
 SESSION_SECRET=test-only-secret-at-least-32-characters
 APP_ORIGIN=https://viettel-idc.buitheanh.dev
 COOKIE_SECURE=false
 TRUST_PROXY=true
+DEMO_MODE=false
 ENV
 if bash "$fixture/tools/start-production.sh" > "$fixture/output" 2>&1; then
   echo 'FAIL: insecure production cookies accepted'; exit 1
@@ -78,7 +79,33 @@ grep -q 'Production requires COOKIE_SECURE=true' "$fixture/output"
 echo 'PASS: unsafe production cookie configuration is rejected'
 
 sed -i 's/COOKIE_SECURE=false/COOKIE_SECURE=true/' "$fixture/backend/.env"
-output=$(cd "$fixture/tools" && bash start-production.sh)
+output=$(cd "$fixture/tools" && bash start-production.sh --allow-newer-versions)
 [[ $output == *RUNNER_OK* ]]
 echo 'PASS: production environment and both start commands reach the supervised runner'
-echo '6 tests passed. Build and runner commands were mocked. No real services or database were changed.'
+
+cat > "$fixture/frontend/.env" <<'ENV'
+NEXT_PUBLIC_DEMO_MODE=true
+ENV
+if bash "$fixture/tools/build-production.sh" > "$fixture/output" 2>&1; then
+  echo 'FAIL: NEXT_PUBLIC_DEMO_MODE=true accepted in production build'; exit 1
+fi
+grep -q 'NEXT_PUBLIC_DEMO_MODE=true' "$fixture/output"
+echo 'PASS: production build rejects NEXT_PUBLIC_DEMO_MODE=true'
+rm -f "$fixture/frontend/.env"
+
+sed -i 's/DEMO_MODE=false/DEMO_MODE=true/' "$fixture/backend/.env"
+if bash "$fixture/tools/start-production.sh" > "$fixture/output" 2>&1; then
+  echo 'FAIL: DEMO_MODE=true accepted in production start'; exit 1
+fi
+grep -q 'Production refuses DEMO_MODE=true' "$fixture/output"
+echo 'PASS: production start rejects DEMO_MODE=true'
+
+sed -i 's/DEMO_MODE=true/DEMO_MODE=false/' "$fixture/backend/.env"
+sed -i 's/dormflow_app:StrongTestPassword1234567890abcd/postgres:StrongTestPassword1234567890abcd/' "$fixture/backend/.env"
+if bash "$fixture/tools/start-production.sh" > "$fixture/output" 2>&1; then
+  echo 'FAIL: postgres superuser accepted in production start'; exit 1
+fi
+grep -q 'superuser postgres' "$fixture/output"
+echo 'PASS: production start rejects postgres superuser'
+
+echo '9 tests passed. Build and runner commands were mocked. No real services or database were changed.'

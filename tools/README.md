@@ -18,13 +18,14 @@ SQL/tools/build_dictionary.py dùng để cập nhật data dictionary sau thay 
 Sau khi setup thành công, dừng `npm run dev` bằng Ctrl+C rồi chạy tại gốc dự án:
 
 ```bash
+bash tools/setup-postgres-ubuntu.sh --origin https://[domain]
 bash tools/build-production.sh
 bash tools/start-production.sh
 ```
 
-Script build chạy lần lượt backend rồi frontend, dừng ngay nếu một bước lỗi. Script start kiểm tra bản build, cấu hình HTTPS và bộ quản lý tiến trình, sau đó chạy cả hai ở chế độ production. Frontend lắng nghe `127.0.0.1:3000`, backend `127.0.0.1:3001`. Nhấn Ctrl+C hoặc một tiến trình thoát sẽ dừng cả hai. Chạy bằng tài khoản thường, không dùng sudo. Hai script tự tìm gốc dự án nên cũng có thể chạy từ thư mục tools.
+Script build chạy lần lượt backend rồi frontend, dừng ngay nếu một bước lỗi. Script start kiểm tra bản build, cấu hình HTTPS (`APP_ORIGIN=https://...`, `COOKIE_SECURE=true`, `TRUST_PROXY=true`), từ chối `DEMO_MODE=true` hoặc user DB `postgres`, sau đó chạy cả hai ở chế độ production. Frontend lắng nghe `127.0.0.1:3000`, backend `127.0.0.1:3001`. Nhấn Ctrl+C hoặc một tiến trình thoát sẽ dừng cả hai. Chạy bằng tài khoản thường, không dùng sudo cho build/start. Cả 3 script tự tìm gốc dự án nên cũng có thể chạy từ thư mục `tools`. Mặc định khóa Node.js 26 và PostgreSQL 18; truyền `--allow-newer-versions` nếu muốn bỏ qua giới hạn phiên bản (có cảnh báo tương thích).
 
-Giữ `APP_ORIGIN` đúng URL Cloudflare, `COOKIE_SECURE=true`, `TRUST_PROXY=true` trong backend/.env. Các giá trị DB và khóa phiên được giữ nguyên. Frontend/.env vẫn dùng `BACKEND_ORIGIN=http://127.0.0.1:3001`. Dữ liệu demo giữ cờ DEMO_MODE và NEXT_PUBLIC_DEMO_MODE do setup sinh để đăng nhập được bằng tài khoản demo. Khi đổi biến NEXT_PUBLIC_ phải build lại frontend.
+Giữ `APP_ORIGIN` đúng URL Cloudflare, `COOKIE_SECURE=true`, `TRUST_PROXY=true`, `DEMO_MODE=false` trong `backend/.env`. Các giá trị DB (`dormflow_app`) và khóa phiên được giữ nguyên. Frontend `.env` dùng `BACKEND_ORIGIN=http://127.0.0.1:3001` và `NEXT_PUBLIC_DEMO_MODE=false`. Khi đổi biến `NEXT_PUBLIC_` phải build lại frontend.
 
 Build không tự chạy server, không tạo hay xóa database và không tự cài dependency. Start không build lại mã nguồn và không quản lý PostgreSQL/cloudflared. Các tiến trình vẫn chạy trong phiên terminal hiện tại, chưa được đăng ký tự khởi động bằng systemd. Cần build lại và khởi động lại sau khi sửa mã. Chưa có cơ chế chuyển phiên bản không gián đoạn, vì vậy nên dừng bản đang chạy trước khi build đè.
 
