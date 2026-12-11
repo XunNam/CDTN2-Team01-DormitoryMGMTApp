@@ -1,6 +1,6 @@
 # VLU - DormFlow | Chuyên đề tốt nghiệp 2
 
-Ứng dụng web đăng ký lưu trú, quản lý phòng và thu phí ký túc xá, kèm tài liệu cộng tác của nhóm 4 người.
+Ứng dụng web quản lý đăng ký lưu trú, phòng ở và thu phí ký túc xá, kèm bộ tài liệu đặc tả và cộng tác của nhóm 4 thành viên.
 
 ## Thông tin đề tài và học phần
 
@@ -18,133 +18,120 @@
 | 3 | Trần Quốc Vương | 2374802010577 |
 | 4 | Trần Tuấn Kiệt | 2374802010263 |
 
-## Trạng thái dự án
+---
 
-**Nhánh `main` đã có bộ Docker chạy frontend, backend và PostgreSQL, tự khởi tạo dữ liệu demo.** Sau khi clone, khởi động bằng một lệnh, không cần cài riêng Node.js, npm hoặc PostgreSQL.
+## Tổng quan ứng dụng
 
-Đã kiểm chứng build và khởi động từ source sạch, 52/52 tài khoản đăng nhập qua frontend production, form đăng nhập ba vai trò và giữ dữ liệu sau khi khởi động lại. Xem [checkpoint Docker](Coordination/tasks/DOCKER-MAIN-20261202/progress.md) về môi trường kiểm tra và giới hạn. Báo cáo backend trước đó được giữ tại [báo cáo sẵn sàng](Coordination/reports/2026-11-02-backend-readiness.md).
+- **Công nghệ:** Next.js 16 (App Router, TypeScript), Express 5 (TypeScript ESM), PostgreSQL 18, Argon2id, phiên lưu phía server (`sessions`) kèm CSRF và kiểm tra `Origin`.
+- **Luồng nghiệp vụ chính:** BQL tạo hồ sơ sinh viên → ADMIN cấp tài khoản → Sinh viên đăng nhập, tra cứu phòng và gửi đơn → BQL duyệt và xếp phòng → Nhận phòng → Lập phiếu thu và ghi nhận thanh toán → Trả phòng.
+- **Điểm vào giao diện:** Trang giới thiệu `/`, trang đăng nhập `/login`, cùng 3 khu vực tách quyền `/student`, `/management`, `/admin`.
 
-## Bắt đầu
+---
 
-Trang gốc `/` hiển thị landing page giới thiệu DormFlow với Navbar, các nhóm tính năng và Footer ghi thông tin Chuyên đề tốt nghiệp 2 cùng bốn thành viên. Chọn **Đăng nhập** để chuyển tới `/login`. Landing page dùng chung bảng màu, phông chữ và hình khối ký túc xá với giao diện ứng dụng. Bản thiết kế có thể chỉnh sửa được lưu tại `designs/dormflow-landing/`.
+## Yêu cầu môi trường
 
-### Chạy demo bằng Docker sau khi clone
+| Thành phần | Phiên bản yêu cầu | Ghi chú |
+|---|---|---|
+| **Hệ điều hành (khuyến nghị)** | Ubuntu Server LTS | Hỗ trợ cài đặt và chạy tự động qua 3 script trong `tools/` |
+| **Node.js** | **26** (khóa mặc định; `.node-version` ghim `26.13.1`) | Cần `npm >= 11` |
+| **PostgreSQL** | **18** (khóa mặc định) | Có thể cài sẵn (chưa cấu hình) hoặc để script tự cài từ PGDG |
+| **Cổng cục bộ** | `3000` (frontend), `3001` (backend) | Lắng nghe trên `127.0.0.1`, không tự đổi cổng khi bị chiếm |
 
-**Chuẩn bị máy:** cài Git và Docker Desktop có Compose, mở Docker Desktop và chờ Engine hoạt động. Trên Windows, hoàn tất cấu hình WSL 2 theo yêu cầu của Docker Desktop. Máy cần có mạng cho lần build đầu và cổng 3000 còn trống. Không cần cài riêng Node.js, npm, PostgreSQL, tạo `.env` hoặc tạo tài khoản thủ công.
+> **Khóa phiên bản mặc định:** Bộ script Ubuntu mặc định yêu cầu đúng **Node.js 26** và **PostgreSQL 18** để bảo đảm khả năng tái lập ổn định. Nếu máy chủ dùng Node.js `> 26` hoặc PostgreSQL `> 18`, có thể thêm cờ `--allow-newer-versions` (script sẽ in cảnh báo nguy cơ không tương thích khi build hoặc chạy).
 
-Clone nhánh `main` và vào thư mục dự án:
+---
 
-```powershell
+## Hướng dẫn cài đặt và chạy nhanh trên Ubuntu Server LTS
+
+> **Lưu ý:** Chạy bằng tài khoản thường sở hữu thư mục repo và có quyền `sudo` — **không** thêm `sudo` trước toàn bộ lệnh. Script chỉ xin quyền `sudo` riêng cho bước cấu hình PostgreSQL.
+
+### Bước 1 — Clone mã nguồn
+
+```bash
 git clone --branch main https://github.com/XunNam/CDTN2-Team01-DormitoryMGMTApp.git
 cd CDTN2-Team01-DormitoryMGMTApp
 ```
 
-**Sau bước clone**, chạy đúng một lệnh để build và khởi động toàn bộ ứng dụng:
+### Bước 2 — Chọn chế độ khởi chạy
 
-```powershell
-docker compose up --build -d --wait
+#### Cách A: Chạy bản Production qua HTTPS / Cloudflare Tunnel (3 lệnh)
+
+Phù hợp khi triển khai trên Ubuntu Server LTS có tên miền HTTPS (ví dụ qua Cloudflare Tunnel hoặc reverse proxy HTTPS trỏ về `http://127.0.0.1:3000`):
+
+```bash
+# 1. Cài dependency, cấu hình PostgreSQL 18 (role ít quyền dormflow_app), khởi tạo DB và .env
+bash tools/setup-postgres-ubuntu.sh --origin https://<ten-mien-cua-ban>
+
+# 2. Xây dựng bản production cho backend và frontend
+bash tools/build-production.sh
+
+# 3. Khởi chạy đồng thời backend (127.0.0.1:3001) và frontend (127.0.0.1:3000)
+bash tools/start-production.sh
 ```
 
-Lần đầu có thể mất vài phút để tải image, thư viện và font. Khi lệnh hoàn tất thành công, mở [trang đăng nhập](http://localhost:3000/login).
+- Sau khi lệnh 3 chạy thành công và tunnel đang hoạt động, mở `https://<ten-mien-cua-ban>/login`.
+- Nhấn **Ctrl+C** để dừng đồng thời cả hai tiến trình.
+- Nếu muốn bỏ qua khóa phiên bản trên Node.js `> 26` hoặc PostgreSQL `> 18`, truyền thêm `--allow-newer-versions` cho cả 3 lệnh trên.
 
-### Tài khoản và dữ liệu demo
+#### Cách B: Chạy nhanh cục bộ không cần HTTPS (chế độ Development, 2 lệnh)
 
-| Vai trò | Nhóm đăng nhập | Tên đăng nhập / MSSV |
-|---|---|---|
-| ADMIN | Nhân sự | `admin` |
-| BQL | Nhân sự | `bql` |
-| Sinh viên | Sinh viên | Tên không dấu, viết liền từ họ tên (ví dụ `nguyenvana`) |
+Phù hợp khi kiểm tra trực tiếp trên máy Ubuntu ở `http://localhost:3000`:
 
-ADMIN (`admin`), BQL (`bql`) và 50 sinh viên đều được sinh mật khẩu ngẫu nhiên mạnh riêng. Mở **`demo-output/accounts.csv`** trên máy đang chạy để xem mật khẩu và phòng ban đầu. File này được tạo tự động, không có trên GitHub. Mỗi môi trường dựng mới có bộ tên và mật khẩu riêng.
+```bash
+# 1. Cài dependency, cấu hình PostgreSQL 18, khởi tạo dữ liệu và .env cục bộ
+bash tools/setup-postgres-ubuntu.sh
 
-Bộ demo có 20 phòng tòa I, mỗi phòng 6 chỗ. Có 40 sinh viên được xếp phòng ngẫu nhiên phù hợp giới tính và 10 sinh viên chưa có đơn đăng ký để thực hiện demo. Trong CSV, tìm trạng thái **Chưa đăng ký** để chọn tài khoản gửi đơn. Kỳ đăng ký đang mở, 40 hồ sơ ở trạng thái đã xếp phòng để tiếp tục demo nhận phòng và thu phí.
+# 2. Chạy đồng thời backend và frontend ở chế độ dev
+npm run dev
+```
 
-Sau khi Docker khởi tạo thành công hoặc script setup Ubuntu hoàn tất, ba tệp sau được tạo trong thư mục **`demo-output/` tại gốc dự án trên máy chạy**:
+- Mở `http://localhost:3000` (trang giới thiệu) hoặc `http://localhost:3000/login` (đăng nhập).
+- Nhấn **Ctrl+C** để dừng cả hai tiến trình.
 
-| Tệp | Nội dung |
-|---|---|
-| `accounts.csv` | Tên đăng nhập, mật khẩu demo ban đầu, vai trò, họ tên, phòng và trạng thái ban đầu |
-| `manifest.json` | Bộ dữ liệu demo gốc, gồm định danh và mật khẩu ban đầu, dùng để khởi tạo và giữ dữ liệu nhất quán khi chạy lại |
-| `runtime.json` | Khóa phiên đăng nhập của backend, không phải danh sách tài khoản |
+### Script setup làm gì với PostgreSQL?
 
-Trên Ubuntu, xem danh sách tài khoản từ thư mục gốc dự án:
+- Nếu máy đã cài sẵn **PostgreSQL 18** (chưa cấu hình), script tự nhận diện, khởi động cluster và cấu hình ngay; nếu chưa có PostgreSQL 18, script thêm kho PGDG chính thức (có kiểm tra SHA-256 khóa ký) và cài đặt `postgresql-18` mà không đụng tới các cluster cũ hơn.
+- Tạo role sở hữu `dormflow_owner` (`NOLOGIN`) và role ứng dụng ít quyền `dormflow_app` với mật khẩu ngẫu nhiên 32 byte, **không thay đổi mật khẩu superuser `postgres`**.
+- Tự bật `hostssl` + `sslmode=require` (khi PostgreSQL bật SSL) trên `127.0.0.1/32` và chỉ cấp quyền `SELECT/INSERT/UPDATE` trên 9 bảng nghiệp vụ (riêng `sessions` có thêm `DELETE`).
+- Chi tiết cấu hình Cloudflare Tunnel, kiểm tra trạng thái dịch vụ và script gỡ PostgreSQL (`tools/uninstall-postgres-ubuntu.sh`) xem tại [UBUNTU-DEMO.md](UBUNTU-DEMO.md) và [tools/README.md](tools/README.md).
+
+---
+
+## Tài khoản và dữ liệu khởi tạo
+
+Ở lần chạy `setup-postgres-ubuntu.sh` đầu tiên trên DB trống, hệ thống tự khởi tạo bộ dữ liệu mẫu gồm **52 tài khoản**, **20 phòng** (`I101`–`I120`, 6 chỗ/phòng, phí 1.000.000 VNĐ), **40 sinh viên đã xếp phòng** (20 nam, 20 nữ), **10 sinh viên chưa đăng ký** và kỳ đăng ký đang mở:
+
+| Vai trò | Nhóm đăng nhập trên `/login` | Tên đăng nhập / MSSV | Mật khẩu ban đầu |
+|---|---|---|---|
+| **ADMIN** | Nhân sự | `admin` | Sinh ngẫu nhiên mạnh riêng cho từng máy |
+| **BQL** | Nhân sự | `bql` | Sinh ngẫu nhiên mạnh riêng cho từng máy |
+| **Sinh viên** | Sinh viên | Tên không dấu, viết liền từ họ tên (ví dụ `nguyenvanminh`) | Sinh ngẫu nhiên mạnh riêng cho từng sinh viên |
+
+Xem danh sách đầy đủ tài khoản, mật khẩu ban đầu và trạng thái phòng tại gốc dự án:
 
 ```bash
 cat demo-output/accounts.csv
 ```
 
-Các tệp này không có sẵn trên GitHub và được `.gitignore` bảo vệ. Giữ bản sao lưu database cùng thư mục `demo-output`, không đăng công khai hoặc đưa vào Git. Sau khi đổi mật khẩu trên giao diện, CSV và manifest vẫn lưu mật khẩu ban đầu, không tự cập nhật thành mật khẩu mới.
+*(Trong file CSV, chọn các dòng có trạng thái **Chưa đăng ký** để thử luồng sinh viên gửi đơn đăng ký phòng.)*
 
-### Dừng, chạy lại và kiểm tra lỗi Docker
+Ba tệp được sinh tự động trong thư mục `demo-output/` (quyền thư mục `0700`, quyền tệp `0600`, được `.gitignore` chặn đưa lên Git):
 
-Dừng ứng dụng, giữ dữ liệu:
+| Tệp | Mục đích |
+|---|---|
+| `accounts.csv` | Danh sách tên đăng nhập, mật khẩu ban đầu, vai trò, họ tên, phòng và trạng thái ban đầu |
+| `manifest.json` | Bản mô tả bộ dữ liệu gốc; chạy lại setup sẽ đọc tệp này để giữ nguyên dữ liệu và không sinh lại tài khoản mới |
+| `runtime.json` | Khóa ký phiên (`SESSION_SECRET`) riêng của môi trường đang chạy |
 
-```powershell
-docker compose down
-```
+> Giữ thư mục `demo-output/` đi cùng database khi sao lưu hoặc khởi động lại. Không chia sẻ công khai hay đưa các tệp này vào Git (xem [SECURITY.md](SECURITY.md)). Khi đổi mật khẩu trên ứng dụng, `accounts.csv` vẫn chỉ lưu mật khẩu ban đầu.
 
-Khởi động lại:
+---
 
-```powershell
-docker compose up -d --wait
-```
+## Chạy phát triển cục bộ (Windows / macOS / Linux thủ công)
 
-Dữ liệu và mật khẩu được giữ nguyên khi chạy lại. Giữ thư mục `demo-output` cùng volume DB. Không dùng `docker compose down -v` nếu muốn giữ dữ liệu, vì tùy chọn `-v` xóa volume DB.
+Nếu không dùng script Ubuntu (ví dụ phát triển trên Windows với PostgreSQL 18 cục bộ):
 
-Nếu khởi động lỗi, xem trạng thái và log:
-
-```powershell
-docker compose ps -a
-docker compose logs init backend frontend
-```
-
-Nếu cổng 3000 đang được dùng, dừng ứng dụng đang chiếm cổng hoặc xem cách đổi cổng trong [hướng dẫn Docker demo](DOCKER-DEMO.md). Đây là demo HTTP cục bộ, dùng DB riêng trong Docker. Thông tin bảo vệ cấu hình và mật khẩu xem [SECURITY.md](SECURITY.md).
-
-### Ubuntu Server không Docker
-
-**Ưu tiên dùng máy ảo Ubuntu Server riêng cho đồ án**, chuẩn bị Node.js 26/npm >=11, quyền sudo và kết nối mạng. Nên tạo snapshot máy ảo trước khi cài đặt để thuận tiện khôi phục môi trường.
-
-**Chuẩn bị cho lần dựng mới:** nếu máy đã cài PostgreSQL từ trước, cần sao lưu các database và cấu hình cần giữ, kiểm tra bản sao lưu, rồi gỡ bản PostgreSQL cũ trước khi chạy file setup theo quy trình môi trường sạch này. Không thực hiện trên máy đang dùng chung PostgreSQL cho ứng dụng khác. Nếu chưa thể gỡ bản cũ, dùng một máy ảo Ubuntu mới cho đồ án. Gỡ cài đặt không thay thế việc sao lưu dữ liệu.
-
-Lưu ý này áp dụng khi **dựng môi trường mới**, không phải mỗi lần chạy lại ứng dụng. Với môi trường demo đã setup thành công, giữ PostgreSQL, database và `demo-output` để tiếp tục sử dụng. Bản thân script vẫn có khả năng nhận diện và dùng PostgreSQL từ phiên bản 18 trở lên, nhưng quy trình cài mới trong README ưu tiên máy sạch để tránh xung đột cấu hình và ảnh hưởng tài khoản `postgres` đang được dùng.
-
-Sau khi chuẩn bị môi trường (Node.js 26, PostgreSQL 18 đã cài sẵn hoặc sẽ được script cài từ PGDG), clone dự án, vào thư mục gốc và chạy bằng tài khoản có sudo (không thêm `sudo` trước toàn bộ lệnh):
-
-Chạy chế độ phát triển cục bộ / tunnel:
-
-```bash
-bash tools/setup-postgres-ubuntu.sh --origin https://[domain]
-npm run dev
-```
-
-Hoặc dựng và chạy bản **production** trên Ubuntu Server LTS chỉ qua đúng **3 file**:
-
-```bash
-bash tools/setup-postgres-ubuntu.sh --origin https://[domain]
-bash tools/build-production.sh
-bash tools/start-production.sh
-```
-
-Mặc định 3 script khóa chặt **Node.js 26** và **PostgreSQL 18** để bảo đảm tái lập ổn định. Nếu máy chủ dùng Node.js `> 26` hoặc PostgreSQL `> 18`, truyền thêm `--allow-newer-versions` cho cả 3 script (lưu ý có cảnh báo nguy cơ không tương thích/lỗi build hoặc runtime).
-
-Frontend lắng nghe `127.0.0.1:3000`, backend mặc định `127.0.0.1:3001`. Trỏ Cloudflare Tunnel cùng máy đến cổng 3000, hoặc chia path API/giao diện trên cùng hostname theo [hướng dẫn Ubuntu](UBUNTU-DEMO.md). Không truyền `--origin` nếu chỉ chạy dev cục bộ qua `http://localhost:3000` (bản production bắt buộc `--origin https://[domain]`). Script tạo role DB ít quyền riêng `dormflow_app` với mật khẩu ngẫu nhiên, không đổi mật khẩu superuser `postgres` và sinh `demo-output/accounts.csv` chứa mật khẩu ngẫu nhiên cho cả 52 tài khoản.
-
-### Build và chạy production trên Ubuntu
-
-Để chuyển từ demo dev sang bản production trên Ubuntu (hoặc chạy trực tiếp production sau bước `setup-postgres-ubuntu.sh --origin https://[domain]`), dừng `npm run dev` (nếu đang chạy) rồi chạy tại gốc dự án:
-
-```bash
-bash tools/build-production.sh
-bash tools/start-production.sh
-```
-
-Lệnh build kiểm tra Node.js 26 (hoặc `--allow-newer-versions`), từ chối `NEXT_PUBLIC_DEMO_MODE=true`, rồi build lần lượt backend và frontend. Lệnh start kiểm tra bản build, cấu hình HTTPS (`APP_ORIGIN=https://...`, `COOKIE_SECURE=true`, `TRUST_PROXY=true`), từ chối `DEMO_MODE=true` hoặc user DB `postgres`, rồi chạy cả hai trên `127.0.0.1:3000` và `127.0.0.1:3001`. Nhấn Ctrl+C để dừng cả hai. Giữ cấu hình HTTPS của Cloudflare và xem [hướng dẫn Ubuntu](UBUNTU-DEMO.md) để biết yêu cầu cấu hình, cập nhật mã và giới hạn chạy trong phiên SSH.
-
-Các lệnh kiểm tra PostgreSQL/backend/frontend và script gỡ PostgreSQL độc lập tại `tools/uninstall-postgres-ubuntu.sh` được mô tả trong [hướng dẫn Ubuntu](UBUNTU-DEMO.md). Script gỡ mặc định chỉ xem trước, chế độ `--purge-data` xóa toàn bộ database thuộc phạm vi quản lý, cần sao lưu trước khi dùng.
-
-### Phát triển local với Node.js và PostgreSQL
-
-Môi trường hiện hành dùng Node.js 26 và npm từ phiên bản 11 trở lên. Với fnm, kích hoạt Node trong phiên PowerShell trước khi chạy npm:
+1. Kích hoạt **Node.js 26** và **npm >= 11** (ví dụ với `fnm` trên PowerShell):
 
 ```powershell
 fnm env --shell powershell | Out-String | Invoke-Expression
@@ -153,9 +140,11 @@ node --version
 npm.cmd --version
 ```
 
-File `.node-version` ghim Node 26.13.1. Nếu PowerShell chặn `npm.ps1`, dùng `npm.cmd` cho các lệnh bên dưới.
+*(Nếu PowerShell chặn `npm.ps1`, dùng `npm.cmd` cho các lệnh dưới đây.)*
 
-Chuẩn bị Node.js 26, PostgreSQL và `backend/.env` theo [hướng dẫn backend](backend/README.md). Cài thư viện một lần từ thư mục gốc:
+2. Chuẩn bị PostgreSQL 18, áp dụng [SQL/schema.sql](SQL/schema.sql), cấp quyền role ứng dụng theo [SQL/grant-local-app-access.sql](SQL/grant-local-app-access.sql), tạo `backend/.env` từ `backend/.env.example` (`APP_ORIGIN=http://localhost:3000`) và bootstrap tài khoản ADMIN đầu tiên theo [backend/README.md](backend/README.md).
+
+3. Cài đặt thư viện một lần từ thư mục gốc:
 
 ```powershell
 npm ci
@@ -163,47 +152,68 @@ npm --prefix backend ci
 npm --prefix frontend ci
 ```
 
-Sau đó, mỗi lần chạy chỉ cần:
+4. Khởi chạy đồng thời backend (`127.0.0.1:3001`) và frontend (`127.0.0.1:3000`):
 
 ```powershell
 npm run dev
 ```
 
-Mở [trang đăng nhập](http://localhost:3000/login). Backend mặc định chạy cổng 3001, frontend cổng 3000; giữ hai cổng này trống. Nhấn **Ctrl+C** để dừng cả hai. Nếu một tiến trình kết thúc, lệnh chung cũng dừng tiến trình còn lại. Lệnh không tự khởi động PostgreSQL hay tạo dữ liệu/tài khoản; cần chuẩn bị DB trước. `APP_ORIGIN` ở backend phải khớp `http://localhost:3000`.
+Mở `http://localhost:3000/login`. Nhấn **Ctrl+C** để dừng cả hai tiến trình.
 
-### Tài liệu cộng tác
+---
+
+## Kiểm tra nhanh sau khi cài đặt
+
+```bash
+# Kiểm tra kết nối PostgreSQL và đủ bảng/view/bản ghi kỳ đăng ký
+npm --prefix backend run db:check
+
+# Chạy build + unit test backend (không cần DB)
+npm --prefix backend run check
+
+# Chạy lint + typecheck + unit test + production build frontend
+npm --prefix frontend run check
+```
+
+Báo cáo kiểm thử tổng hợp các vòng trước xem tại [báo cáo kiểm thử Buổi 8](Coordination/reports/2026-11-20-buoi8-test-report.md).
+
+---
+
+## Tài liệu cộng tác và đặc tả
 
 1. AI đọc [AGENTS gốc](AGENTS.md), xác định role và task với chính người giao việc.
 2. Đọc [hướng dẫn cộng tác](Coordination/README.md) và [baseline đặc tả](Planning/13-SPECIFICATION-BASELINE.md).
 3. Tra [danh mục API](<API Endpoint/README.md>), [chuẩn Shared](<API Endpoint/Shared/00-conventions.md>), [schema](SQL/schema.sql) và contract role.
-4. Code theo [khung backend](backend/README.md), kiểm thử rồi bàn giao cho Anh review. Không tự commit/push/merge.
+4. Code theo [khung backend](backend/README.md), kiểm thử rồi bàn giao để rà soát. **Không tự commit/push/merge.**
 
 | Role | Contract | Code |
 |---|---|---|
-| SV | [Sinh viên](<API Endpoint/Student/API-Contract.md>) | backend/src/roles/student/ |
-| BQL | [Ban quản lý](<API Endpoint/Dormitory Management/API-Contract.md>) | backend/src/roles/management/ |
-| ADMIN | [Quản trị viên](<API Endpoint/System Admin/API-Contract.md>) | backend/src/roles/admin/ |
-| Shared được giao | [Auth dùng chung](<API Endpoint/Shared/01-authentication.md>) | backend/src/shared/ |
+| SV | [Sinh viên](<API Endpoint/Student/API-Contract.md>) | `backend/src/roles/student/` |
+| BQL | [Ban quản lý](<API Endpoint/Dormitory Management/API-Contract.md>) | `backend/src/roles/management/` |
+| ADMIN | [Quản trị viên](<API Endpoint/System Admin/API-Contract.md>) | `backend/src/roles/admin/` |
+| Shared | [Auth dùng chung](<API Endpoint/Shared/01-authentication.md>) | `backend/src/shared/` |
 
-## Các tài liệu chính
+### Các tài liệu chính
 
 | Nội dung | File |
 |---|---|
+| Hướng dẫn triển khai Ubuntu Server LTS & Cloudflare Tunnel | [UBUNTU-DEMO.md](UBUNTU-DEMO.md), [tools/README.md](tools/README.md) |
+| Bảo vệ bí mật, cấu hình và quy trình xử lý sự cố | [SECURITY.md](SECURITY.md) |
 | SRS gốc và các yêu cầu đã xác nhận | [SRS baseline](Planning/01-SRS-BASELINE.md), [bản PDF](Planning/Source/SRS_v2.pdf) |
 | Cây thư mục dự kiến, trách nhiệm từng file | [Cấu trúc đầu ra](Planning/02-TARGET-STRUCTURE.md) |
 | Kế hoạch API cho 3 vai trò | [API](Planning/03-API-PLAN.md) |
-| Kế hoạch PostgreSQL và schema.sql | [Database](Planning/04-DATABASE-PLAN.md) |
+| Kế hoạch PostgreSQL và `schema.sql` | [Database](Planning/04-DATABASE-PLAN.md) |
 | Kế hoạch chuẩn hóa quy tắc nghiệp vụ | [Business Rules](Planning/05-BUSINESS-RULES-PLAN.md) |
 | Phối hợp 4 người và AI | [Cộng tác](Planning/06-COLLABORATION-PLAN.md) |
-| Kiểm thử, bảo mật, Docker và nghiệm thu | [Kiểm chứng](Planning/07-QUALITY-AND-DELIVERY-PLAN.md) |
-| Công việc, phụ thuộc và lịch tới 28/11, 19/12, 23/12/2026 | [Backlog](Planning/08-WORK-BREAKDOWN.md) |
+| Kiểm thử, bảo mật và nghiệm thu | [Kiểm chứng](Planning/07-QUALITY-AND-DELIVERY-PLAN.md) |
+| Công việc, phụ thuộc và lịch trình | [Backlog](Planning/08-WORK-BREAKDOWN.md) |
 | Câu trả lời nguyên gốc đã điền | [Câu hỏi cho chủ dự án](Planning/09-OWNER-QUESTIONS.md) |
 | Quyết định, thay đổi và bàn giao | [Decision log](Planning/10-DECISIONS-AND-HANDOFF.md) |
 | Mâu thuẫn đã giải quyết, nội dung Q-25..Q-27 | [Rà soát](Planning/11-ANSWER-REVIEW.md) |
 | Auth, role, enum, JSON/SQL, tiền/ngày và retry thống nhất | [Chuẩn kỹ thuật](Planning/12-SHARED-TECHNICAL-BASELINE.md) |
 
+### Môi trường cộng tác
+
+Ba thành viên chỉ cần Node.js 26 và npm >= 11 để viết backend, chạy build/unit và bàn giao test tích hợp. Bùi Thế Anh chuẩn bị PostgreSQL và chạy test DB/tích hợp sau bàn giao. Xem chi tiết tại [phân công kiểm thử](Coordination/testing-responsibilities.md).
+
 Chỉ sửa file trong repo. **AI không tự commit/push/merge; chủ dự án kiểm tra và thực hiện thủ công.**
-
-## Môi trường cộng tác
-
-Ba thành viên chỉ cần Node.js 26/npm >=11 để viết backend, chạy build/unit và bàn giao test tích hợp. Bùi Thế Anh chuẩn bị PostgreSQL và chạy test DB/tích hợp sau bàn giao. Đọc [phân công kiểm thử](Coordination/testing-responsibilities.md); không cần cài DB trên máy thành viên.
