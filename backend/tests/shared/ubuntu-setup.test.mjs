@@ -48,6 +48,13 @@ test('reused demo generator assigns strong random passwords to all 52 accounts a
     assert.equal(new Set(students.map(a => a.identifier)).size, 50);
     assert.equal(students.filter(a => a.roomId).length, 40);
     assert.equal(manifest.rooms.length, 20);
+    assert.deepEqual(
+      manifest.rooms.map(r => r.code),
+      Array.from({ length: 20 }, (_, i) => `I.01.${String(i + 1).padStart(2, '0')}`),
+    );
+    for (const room of manifest.rooms) {
+      assert.match(room.code, /^I\.\d{2}\.\d{2}$/);
+    }
     assert.deepEqual(manifest.accounts.slice(0, 2).map(a => a.identifier), ['admin', 'bql']);
     for (const account of manifest.accounts) {
       assert.match(account.password, /^Demo-[A-Za-z0-9_-]{16}$/);

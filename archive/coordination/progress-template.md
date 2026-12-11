@@ -1,6 +1,6 @@
 # Mẫu checkpoint công việc
 
-Sao chép thành `Coordination/tasks/<TASK-ID>/progress.md`. Điền bằng trạng thái thực tế, cập nhật dần theo [quy tắc chia giai đoạn](phased-execution.md). Không đặt secret/log chứa dữ liệu thật trong checkpoint.
+Sao chép thành `Coordination/tasks/<TASK-ID>/progress.md`. Điền bằng trạng thái thực tế, cập nhật dần theo [quy tắc chia giai đoạn](../../Coordination/phased-execution.md). Không đặt secret/log chứa dữ liệu thật trong checkpoint.
 
 ```text
 Task / role / người phụ trách:

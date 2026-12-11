@@ -5,7 +5,7 @@ Ngày 02/11/2026, Asia/Ho_Chi_Minh. Owner/reviewer: Bùi Thế Anh; thực hiệ
 ## Thay đổi
 
 1. Chuyển `withReadSnapshot` từ `student/service.ts` sang `backend/src/shared/db/read-snapshot.ts`; service SV import helper chung. Giữ cùng chữ ký, một PoolClient, READ ONLY REPEATABLE READ, commit/rollback/release và bảo toàn lỗi gốc. Không thêm advisory write lock cho GET. Lỗi BEGIN hoặc rollback làm client bị loại khỏi pool.
-2. Thêm `backend/src/shared/http/datetime.ts` và cho mapper SV dùng `toUtcTimestamp`. API SV giữ ba chữ số mili giây, ví dụ `2026-11-02T10:20:30.123Z`, cùng cách `toISOString()` hiện có của ADMIN/BQL. Không cắt độ chính xác chỉ để khớp ví dụ cũ không có phần lẻ giây. Quyết định kỹ thuật DEC-029 ghi tại [baseline](../../Planning/13-SPECIFICATION-BASELINE.md) và [Shared conventions](<../../API Endpoint/Shared/00-conventions.md>).
+2. Thêm `backend/src/shared/http/datetime.ts` và cho mapper SV dùng `toUtcTimestamp`. API SV giữ ba chữ số mili giây, ví dụ `2026-11-02T10:20:30.123Z`, cùng cách `toISOString()` hiện có của ADMIN/BQL. Không cắt độ chính xác chỉ để khớp ví dụ cũ không có phần lẻ giây. Quyết định kỹ thuật DEC-029 ghi tại [baseline](../planning/13-SPECIFICATION-BASELINE.md) và [Shared conventions](<../../API Endpoint/Shared/00-conventions.md>).
 
 Kiểu field vẫn là string/date-time, UTC; không đổi field/status/endpoint/quyền/schema DB. `dateOfBirth`, `checkInDate`, `checkOutDate`, `paymentDate` vẫn YYYY-MM-DD. Timestamp dùng để sort vẫn do PostgreSQL sắp xếp, không so chuỗi đã format trong code.
 

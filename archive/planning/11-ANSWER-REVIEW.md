@@ -2,7 +2,7 @@
 
 Trạng thái: **RECONCILED - ba điểm cần làm rõ đã được chủ dự án trả lời trong chat**. Đây là báo cáo rà soát kế hoạch; không phải biên bản kiểm thử ứng dụng.
 
-Nguồn: 24 câu trả lời nguyên gốc ở [09-OWNER-QUESTIONS.md](09-OWNER-QUESTIONS.md), SRS trong [Source/SRS_v2.pdf](Source/SRS_v2.pdf), prompt yêu cầu rà soát và ba câu trả lời bổ sung của chủ dự án trong chat. Không sửa nội dung trả lời Q-01..Q-24 để làm chúng có vẻ chưa từng mâu thuẫn.
+Nguồn: 24 câu trả lời nguyên gốc ở [09-OWNER-QUESTIONS.md](09-OWNER-QUESTIONS.md), SRS trong [../../Planning/Source/SRS_v2.pdf](../../Planning/Source/SRS_v2.pdf), prompt yêu cầu rà soát và ba câu trả lời bổ sung của chủ dự án trong chat. Không sửa nội dung trả lời Q-01..Q-24 để làm chúng có vẻ chưa từng mâu thuẫn.
 
 ## 1. Kết luận rà soát
 

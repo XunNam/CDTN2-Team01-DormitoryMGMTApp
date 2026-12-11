@@ -99,7 +99,7 @@ npm run dev
 
 ## Tài khoản và dữ liệu khởi tạo
 
-Ở lần chạy `setup-postgres-ubuntu.sh` đầu tiên trên DB trống, hệ thống tự khởi tạo bộ dữ liệu mẫu gồm **52 tài khoản**, **20 phòng** (`I101`–`I120`, 6 chỗ/phòng, phí 1.000.000 VNĐ), **40 sinh viên đã xếp phòng** (20 nam, 20 nữ), **10 sinh viên chưa đăng ký** và kỳ đăng ký đang mở:
+Ở lần chạy `setup-postgres-ubuntu.sh` đầu tiên trên DB trống, hệ thống tự khởi tạo bộ dữ liệu mẫu gồm **52 tài khoản**, **20 phòng** (`I.01.01`–`I.01.20`, 6 chỗ/phòng, phí 1.000.000 VNĐ), **40 sinh viên đã xếp phòng** (20 nam, 20 nữ), **10 sinh viên chưa đăng ký** và kỳ đăng ký đang mở:
 
 | Vai trò | Nhóm đăng nhập trên `/login` | Tên đăng nhập / MSSV | Mật khẩu ban đầu |
 |---|---|---|---|
@@ -175,14 +175,14 @@ npm --prefix backend run check
 npm --prefix frontend run check
 ```
 
-Báo cáo kiểm thử tổng hợp các vòng trước xem tại [báo cáo kiểm thử Buổi 8](Coordination/reports/2026-11-20-buoi8-test-report.md).
+Báo cáo kiểm thử tổng hợp các vòng trước xem tại [báo cáo kiểm thử Buổi 8](archive/reports/2026-11-20-buoi8-test-report.md).
 
 ---
 
 ## Tài liệu cộng tác và đặc tả
 
 1. AI đọc [AGENTS gốc](AGENTS.md), xác định role và task với chính người giao việc.
-2. Đọc [hướng dẫn cộng tác](Coordination/README.md) và [baseline đặc tả](Planning/13-SPECIFICATION-BASELINE.md).
+2. Đọc [hướng dẫn cộng tác](Coordination/README.md) và [baseline đặc tả](archive/planning/13-SPECIFICATION-BASELINE.md).
 3. Tra [danh mục API](<API Endpoint/README.md>), [chuẩn Shared](<API Endpoint/Shared/00-conventions.md>), [schema](SQL/schema.sql) và contract role.
 4. Code theo [khung backend](backend/README.md), kiểm thử rồi bàn giao để rà soát. **Không tự commit/push/merge.**
 
@@ -199,21 +199,29 @@ Báo cáo kiểm thử tổng hợp các vòng trước xem tại [báo cáo ki�
 |---|---|
 | Hướng dẫn triển khai Ubuntu Server LTS & Cloudflare Tunnel | [UBUNTU-DEMO.md](UBUNTU-DEMO.md), [tools/README.md](tools/README.md) |
 | Bảo vệ bí mật, cấu hình và quy trình xử lý sự cố | [SECURITY.md](SECURITY.md) |
-| SRS gốc và các yêu cầu đã xác nhận | [SRS baseline](Planning/01-SRS-BASELINE.md), [bản PDF](Planning/Source/SRS_v2.pdf) |
-| Cây thư mục dự kiến, trách nhiệm từng file | [Cấu trúc đầu ra](Planning/02-TARGET-STRUCTURE.md) |
-| Kế hoạch API cho 3 vai trò | [API](Planning/03-API-PLAN.md) |
-| Kế hoạch PostgreSQL và `schema.sql` | [Database](Planning/04-DATABASE-PLAN.md) |
-| Kế hoạch chuẩn hóa quy tắc nghiệp vụ | [Business Rules](Planning/05-BUSINESS-RULES-PLAN.md) |
-| Phối hợp 4 người và AI | [Cộng tác](Planning/06-COLLABORATION-PLAN.md) |
-| Kiểm thử, bảo mật và nghiệm thu | [Kiểm chứng](Planning/07-QUALITY-AND-DELIVERY-PLAN.md) |
-| Công việc, phụ thuộc và lịch trình | [Backlog](Planning/08-WORK-BREAKDOWN.md) |
-| Câu trả lời nguyên gốc đã điền | [Câu hỏi cho chủ dự án](Planning/09-OWNER-QUESTIONS.md) |
-| Quyết định, thay đổi và bàn giao | [Decision log](Planning/10-DECISIONS-AND-HANDOFF.md) |
-| Mâu thuẫn đã giải quyết, nội dung Q-25..Q-27 | [Rà soát](Planning/11-ANSWER-REVIEW.md) |
-| Auth, role, enum, JSON/SQL, tiền/ngày và retry thống nhất | [Chuẩn kỹ thuật](Planning/12-SHARED-TECHNICAL-BASELINE.md) |
+| Kho lưu trữ báo cáo, log AI và kế hoạch | [archive/README.md](archive/README.md) |
+| SRS gốc và các yêu cầu đã xác nhận | [SRS baseline](archive/planning/01-SRS-BASELINE.md), [bản PDF](Planning/Source/SRS_v2.pdf) |
+| Cây thư mục dự kiến, trách nhiệm từng file | [Cấu trúc đầu ra](archive/planning/02-TARGET-STRUCTURE.md) |
+| Kế hoạch API cho 3 vai trò | [API](archive/planning/03-API-PLAN.md) |
+| Kế hoạch PostgreSQL và `schema.sql` | [Database](archive/planning/04-DATABASE-PLAN.md) |
+| Kế hoạch chuẩn hóa quy tắc nghiệp vụ | [Business Rules](archive/planning/05-BUSINESS-RULES-PLAN.md) |
+| Phối hợp 4 người và AI | [Cộng tác](archive/planning/06-COLLABORATION-PLAN.md) |
+| Kiểm thử, bảo mật và nghiệm thu | [Kiểm chứng](archive/planning/07-QUALITY-AND-DELIVERY-PLAN.md) |
+| Công việc, phụ thuộc và lịch trình | [Backlog](archive/planning/08-WORK-BREAKDOWN.md) |
+| Câu trả lời nguyên gốc đã điền | [Câu hỏi cho chủ dự án](archive/planning/09-OWNER-QUESTIONS.md) |
+| Quyết định, thay đổi và bàn giao | [Decision log](archive/planning/10-DECISIONS-AND-HANDOFF.md) |
+| Mâu thuẫn đã giải quyết, nội dung Q-25..Q-27 | [Rà soát](archive/planning/11-ANSWER-REVIEW.md) |
+| Auth, role, enum, JSON/SQL, tiền/ngày và retry thống nhất | [Chuẩn kỹ thuật](archive/planning/12-SHARED-TECHNICAL-BASELINE.md) |
 
 ### Môi trường cộng tác
 
 Ba thành viên chỉ cần Node.js 26 và npm >= 11 để viết backend, chạy build/unit và bàn giao test tích hợp. Bùi Thế Anh chuẩn bị PostgreSQL và chạy test DB/tích hợp sau bàn giao. Xem chi tiết tại [phân công kiểm thử](Coordination/testing-responsibilities.md).
 
 Chỉ sửa file trong repo. **AI không tự commit/push/merge; chủ dự án kiểm tra và thực hiện thủ công.**
+
+---
+
+## Lưu ý
+
+- **Đã loại bỏ hướng dẫn chạy bằng Docker:** Dự án không còn ưu tiên hoặc hỗ trợ triển khai và vận hành thông qua Docker; vui lòng sử dụng quy trình chạy trực tiếp trên **Ubuntu Server LTS** (3 lệnh production hoặc 2 lệnh dev) hoặc chạy cục bộ bằng **Node.js 26 + PostgreSQL 18** như hướng dẫn ở trên.
+- Các báo cáo kiểm thử, nhật ký chạy AI và tài liệu kế hoạch/bàn giao lịch sử đã được gom gọn vào thư mục [archive/](archive/README.md).

@@ -1,4 +1,4 @@
-# Demo Ubuntu không Docker
+# Hướng dẫn triển khai Ubuntu Server LTS
 
 Script dành cho bản clone mới trên Ubuntu Server LTS có systemd, Node.js **26** (mặc định khóa phiên bản 26), npm **từ 11 trở lên**, quyền sudo và mạng đến npm/PGDG. Chạy bằng tài khoản sở hữu bản clone, không chạy toàn bộ script bằng sudo. Hỗ trợ PostgreSQL **18** đã cài sẵn nhưng chưa cấu hình (hoặc tự cài PostgreSQL 18 từ PGDG nếu chưa có). Nếu dùng Node.js `> 26` hoặc PostgreSQL `> 18`, thêm cờ `--allow-newer-versions` (có cảnh báo rủi ro không tương thích).
 
@@ -159,7 +159,7 @@ sudo bash tools/uninstall-postgres-ubuntu.sh --purge-data
 
 Script liệt kê gói, cluster và mô phỏng APT trước khi yêu cầu nhập chính xác `DELETE ALL POSTGRESQL`. Có thể dùng thêm `--yes` cho chạy không tương tác sau khi đã xem phạm vi và kiểm tra sao lưu. Hãy kiểm tra cả các gói phụ thuộc khác mà APT dự kiến gỡ.
 
-Script dừng nếu gặp thư mục dữ liệu, liên kết WAL/tablespace hoặc log ngoài phạm vi chuẩn, hay volume riêng được mount trong các thư mục cần xóa. Trường hợp đó cần người vận hành xử lý thủ công. Chỉ các thư mục PostgreSQL chuẩn được dọn sau khi purge. Không dùng script để gỡ bản PostgreSQL cài qua Docker, Snap hoặc source.
+Script dừng nếu gặp thư mục dữ liệu, liên kết WAL/tablespace hoặc log ngoài phạm vi chuẩn, hay volume riêng được mount trong các thư mục cần xóa. Trường hợp đó cần người vận hành xử lý thủ công. Chỉ các thư mục PostgreSQL chuẩn được dọn sau khi purge. Không dùng script để gỡ bản PostgreSQL cài ngoài APT (container, Snap hoặc source).
 
 Giữ nguyên source dự án, `.env`, `demo-output`, thư viện dùng chung `libpq`, tài khoản hệ điều hành `postgres` và kho APT để thuận tiện cài lại. Vì vậy, đây là gỡ toàn bộ server/client PostgreSQL thuộc phạm vi APT, không phải xóa mọi phần mềm có liên quan PostgreSQL trên hệ thống. Không chạy `apt autoremove` chung để tránh gỡ gói khác ngoài phạm vi. Sau khi cài lại bằng setup trên DB rỗng, manifest được giữ sẽ dùng lại tài khoản/mật khẩu demo ban đầu, không khôi phục các thay đổi dữ liệu đã xóa.
 

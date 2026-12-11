@@ -12,7 +12,7 @@ Prompt mới đã cho phép tạo API Contract thật, schema và khung backend.
 2. Sổ quyết định này ghi kết luận, nguồn và phạm vi; [11-ANSWER-REVIEW.md](11-ANSWER-REVIEW.md) giữ nội dung câu hỏi/trả lời bổ sung.
 3. [09-OWNER-QUESTIONS.md](09-OWNER-QUESTIONS.md) giữ 24 câu trả lời lịch sử; không lấy riêng câu mật khẩu rõ/nhập DB/hồ sơ tự là tài khoản để bỏ qua Q-25/Q-26.
 4. [12-SHARED-TECHNICAL-BASELINE.md](12-SHARED-TECHNICAL-BASELINE.md) là các lựa chọn kỹ thuật trong phạm vi được giao, không phải toàn bộ do chủ dự án trực tiếp chỉ định.
-5. [SRS nguồn](Source/SRS_v2.pdf) giữ nguyên, không sửa PDF; FR-01/02 và NFR-01 vẫn được giữ theo xác nhận mới.
+5. [SRS nguồn](../../Planning/Source/SRS_v2.pdf) giữ nguyên, không sửa PDF; FR-01/02 và NFR-01 vẫn được giữ theo xác nhận mới.
 
 ## 2. Quyết định đã ghi nhận
 

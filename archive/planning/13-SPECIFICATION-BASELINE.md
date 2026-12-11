@@ -17,7 +17,7 @@ DEC-022 tiếp nối DEC-007 (kế hoạch đã hoàn tất), thay phạm vi ch�
 
 ## Làm rõ môi trường kiểm thử ngày 01/11/2026
 
-**DEC-028 / OWNER_CONFIRMED:** ba thành viên chuẩn bị Node.js 24/npm 11, không có PostgreSQL local; Bùi Thế Anh kiểm thử PostgreSQL/tích hợp sau bàn giao. Thành viên vẫn triển khai code, chạy build/unit và viết test tích hợp/fixture để bàn giao. Ghi NOT_RUN_PENDING_OWNER cho test cần DB; READY_FOR_OWNER không là DONE. Cho phép viết và bàn giao phần role độc lập trước khi có môi trường DB/auth để tích hợp; làm rõ điều kiện nhận task trong DEC-027. Đây là phân công nơi chạy test, không giảm yêu cầu SRS hoặc thay stack/contract. Chi tiết tại [phân công kiểm thử](../Coordination/testing-responsibilities.md).
+**DEC-028 / OWNER_CONFIRMED:** ba thành viên chuẩn bị Node.js 24/npm 11, không có PostgreSQL local; Bùi Thế Anh kiểm thử PostgreSQL/tích hợp sau bàn giao. Thành viên vẫn triển khai code, chạy build/unit và viết test tích hợp/fixture để bàn giao. Ghi NOT_RUN_PENDING_OWNER cho test cần DB; READY_FOR_OWNER không là DONE. Cho phép viết và bàn giao phần role độc lập trước khi có môi trường DB/auth để tích hợp; làm rõ điều kiện nhận task trong DEC-027. Đây là phân công nơi chạy test, không giảm yêu cầu SRS hoặc thay stack/contract. Chi tiết tại [phân công kiểm thử](../../Coordination/testing-responsibilities.md).
 
 ## Hoàn thiện Shared/SV ngày 02/11/2026
 
@@ -39,9 +39,9 @@ Kiểm chứng: unit về transaction cleanup và timestamp precision; PostgreSQ
 
 ## Nguồn triển khai
 
-- [Danh mục API](<../API Endpoint/README.md>) và [schemas](<../API Endpoint/Shared/schemas.json>).
-- [SQL](../SQL/README.md) và [Business Rules](<../Business Rules/README.md>).
-- [Điều phối](../Coordination/README.md), [khung code](../backend/README.md).
+- [Danh mục API](<../../API Endpoint/README.md>) và [schemas](<../../API Endpoint/Shared/schemas.json>).
+- [SQL](../../SQL/README.md) và [Business Rules](<../../Business Rules/README.md>).
+- [Điều phối](../../Coordination/README.md), [khung code](../../backend/README.md).
 
 Không thay SRS PDF. Không coi health/compile/static checks là kiểm chứng businessAPI hoặc NFR. Agent phải dùng taskboard và handoff; con người tự commit/pushbranch/PR, Anh review/merge thủ công.
 

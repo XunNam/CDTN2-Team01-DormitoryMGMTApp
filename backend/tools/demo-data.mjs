@@ -38,7 +38,7 @@ export function createManifest() {
     return account('SV', username, name, gender);
   });
   const rooms = Array.from({ length: 20 }, (_, i) => ({
-    id: randomUUID(), code: `I${String(101 + i)}`, gender: i < 10 ? 'MALE' : 'FEMALE',
+    id: randomUUID(), code: `I.01.${String(i + 1).padStart(2, '0')}`, gender: i < 10 ? 'MALE' : 'FEMALE',
     capacity: 6, feeVnd: '1000000',
   }));
   // Leave five students of each gender without any application.

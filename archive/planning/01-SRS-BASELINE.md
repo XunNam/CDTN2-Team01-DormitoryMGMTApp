@@ -4,7 +4,7 @@ Trạng thái: phần tóm tắt yêu cầu dưới đây là `SRS_CONFIRMED`; �
 
 ## 1. Nguồn và tính toàn vẹn
 
-- Bản dùng trong repo: [Source/SRS_v2.pdf](Source/SRS_v2.pdf), 21 trang, 682.279 byte.
+- Bản dùng trong repo: [../../Planning/Source/SRS_v2.pdf](../../Planning/Source/SRS_v2.pdf), 21 trang, 682.279 byte.
 - SHA-256: `14f09bfa0ace45f07694b5fa4209a92cce1c1a7109c0918c085a5b44ca419d69`.
 - Hai bản đã đối chiếu: `C:\Users\buith\OneDrive\Van Lang University\Chuyên đề tốt nghiệp 2\SRS_v2.pdf` và `C:\Users\buith\OneDrive\Tài liệu\ChatGPT\Chuyên đề tốt nghiệp 2\BT-Tuan\T05\SRS_v2.pdf`. Hai bản giống nhau theo hash.
 - Đã đọc nội dung 21 trang; đối chiếu trực quan sơ đồ UC trang 18 và bảng trạng thái/quy tắc trang 20-21. Số trang dưới đây là trang PDF, trùng nhãn trang in trong tài liệu.

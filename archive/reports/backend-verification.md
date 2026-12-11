@@ -1,4 +1,4 @@
-> Các mục bên dưới là biên bản scaffold lịch sử. Kết quả code/DB hiện hành ngày 02/11/2026 nằm trong [báo cáo review backend](../Coordination/reports/2026-11-02-backend-readiness.md).
+> Các mục bên dưới là biên bản scaffold lịch sử. Kết quả code/DB hiện hành ngày 02/11/2026 nằm trong [báo cáo review backend](2026-11-02-backend-readiness.md).
 
 # Kiểm chứng scaffold
 
@@ -28,7 +28,7 @@ Chưa chạy schema trên PostgreSQL thật, chưa kiểm thử session-store v�
 
 ## Cập nhật phân công kiểm thử ngày 01/11/2026
 
-Theo yêu cầu chủ dự án, máy thành viên có Node.js 24/npm 11 và không có PostgreSQL. Bùi Thế Anh chạy kiểm thử DB/tích hợp sau bàn giao; xem [phân công](../Coordination/testing-responsibilities.md).
+Theo yêu cầu chủ dự án, máy thành viên có Node.js 24/npm 11 và không có PostgreSQL. Bùi Thế Anh chạy kiểm thử DB/tích hợp sau bàn giao; xem [phân công](../../Coordination/testing-responsibilities.md).
 
 - Đã chạy npm run check sau khi tách nhóm test: TypeScript build PASS, **15/15 test độc lập PASS**, 0 skipped/todo.
 - Ba test mới kiểm tra discovery không chọn file integration, unit không nhận biến kết nối DB và integration bắt buộc TEST_DATABASE_URL riêng, không dùng DATABASE_URL development.

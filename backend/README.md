@@ -1,6 +1,6 @@
 # Backend DormFlow
 
-Contract revision 1.0.0; Express/TypeScript ESM, Node 26, PostgreSQL 18.6, một Pool và PostgreSQL session store. Dependency chính xác theo package.json/package-lock.json; yêu cầu npm từ phiên bản 11 trở lên. Backend sau khi tích hợp cả ba nhánh gồm 51 operation (5 Shared, 5 ADMIN, 28 BQL, 13 SV). Mỗi nhánh PR chỉ mang module của role tương ứng và các sửa Shared; xem [kết quả review](../Coordination/reports/2026-11-02-backend-readiness.md).
+Contract revision 1.0.0; Express/TypeScript ESM, Node 26, PostgreSQL 18.6, một Pool và PostgreSQL session store. Dependency chính xác theo package.json/package-lock.json; yêu cầu npm từ phiên bản 11 trở lên. Backend sau khi tích hợp cả ba nhánh gồm 51 operation (5 Shared, 5 ADMIN, 28 BQL, 13 SV). Mỗi nhánh PR chỉ mang module của role tương ứng và các sửa Shared; xem [kết quả review](../archive/reports/2026-11-02-backend-readiness.md).
 
 ## Cài và kiểm tra độc lập
 
@@ -48,7 +48,7 @@ System test kiểm HTTP xuyên role, ownership, các cuộc đua có khóa DB th
 
 ## Luồng frontend
 
-Đã kiểm chứng ngày 05/11/2026: 51/51 API thành công qua Next.js thật tới Express/PostgreSQL; Chrome đăng nhập ADMIN/BQL/SV đạt. Chạy lại bằng `npm run test:frontend` với `.env.test` riêng và frontend đã cài dependency; để trống cổng 3200. Nếu dùng Chrome có sẵn, đặt `$env:PLAYWRIGHT_CHANNEL = 'chrome'`. Không chạy song song các suite cùng schema test. Xem [báo cáo tích hợp](../Coordination/reports/2026-11-05-backend-frontend-integration.md) về phạm vi và giới hạn.
+Đã kiểm chứng ngày 05/11/2026: 51/51 API thành công qua Next.js thật tới Express/PostgreSQL; Chrome đăng nhập ADMIN/BQL/SV đạt. Chạy lại bằng `npm run test:frontend` với `.env.test` riêng và frontend đã cài dependency; để trống cổng 3200. Nếu dùng Chrome có sẵn, đặt `$env:PLAYWRIGHT_CHANNEL = 'chrome'`. Không chạy song song các suite cùng schema test. Xem [báo cáo tích hợp](../archive/reports/2026-11-05-backend-frontend-integration.md) về phạm vi và giới hạn.
 
 Next.js proxy /api/v1 qua cùng origin (APP_ORIGIN mặc định http://localhost:3000); backend mặc định cổng 3001, không bật CORS riêng.
 
@@ -60,6 +60,6 @@ Next.js proxy /api/v1 qua cùng origin (APP_ORIGIN mặc định http://localhos
 
 Router khai báo HTTP, controller parse/serialize, validation strict allowlist, service chứa nghiệp vụ và transaction, repository truy vấn tham số hóa/map DTO. Mọi ghi dùng withBusinessTransaction: BEGIN READ COMMITTED → advisory lock (724006,1) → actor fresh → kiểm tra/ghi → COMMIT. GET list/count cùng snapshot REPEATABLE READ READ ONLY. Không tạo app/auth/Pool riêng cho role.
 
-SV dùng helper `src/shared/db/read-snapshot.ts` cho snapshot đọc, không còn bản private trong service. Helper không lấy khóa ghi; client lỗi BEGIN/rollback bị loại khỏi pool và lỗi gốc được giữ. Formatter `src/shared/http/datetime.ts` trả timestamp UTC có ba chữ số mili giây (`2026-11-02T10:20:30.123Z`), cùng dạng ADMIN/BQL; ngày nghiệp vụ vẫn YYYY-MM-DD. Xem DEC-029 tại [baseline](../Planning/13-SPECIFICATION-BASELINE.md).
+SV dùng helper `src/shared/db/read-snapshot.ts` cho snapshot đọc, không còn bản private trong service. Helper không lấy khóa ghi; client lỗi BEGIN/rollback bị loại khỏi pool và lỗi gốc được giữ. Formatter `src/shared/http/datetime.ts` trả timestamp UTC có ba chữ số mili giây (`2026-11-02T10:20:30.123Z`), cùng dạng ADMIN/BQL; ngày nghiệp vụ vẫn YYYY-MM-DD. Xem DEC-029 tại [baseline](../archive/planning/13-SPECIFICATION-BASELINE.md).
 
-Production cần HTTPS/COOKIE_SECURE=true, SESSION_SECRET riêng và cấu hình proxy phù hợp. Bộ Docker demo chạy sau clone bằng một lệnh, xem [hướng dẫn Docker](../DOCKER-DEMO.md) và [checkpoint kiểm chứng](../Coordination/tasks/DOCKER-MAIN-20261202/progress.md). Chủ dự án tự review/commit/push/merge.
+Production cần HTTPS/`COOKIE_SECURE=true`, `SESSION_SECRET` riêng, `DEMO_MODE=false` và cấu hình proxy phù hợp; xem [hướng dẫn Ubuntu Server LTS](../UBUNTU-DEMO.md) và [README gốc](../README.md). Chủ dự án tự review/commit/push/merge.

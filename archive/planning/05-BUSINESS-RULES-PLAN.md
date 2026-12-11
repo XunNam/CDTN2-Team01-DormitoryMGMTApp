@@ -4,7 +4,7 @@
 
 Trạng thái: **PLAN_RECONCILED / AWAITING_SPECIFICATION_TASK**. Đã đối chiếu Q-01..Q-27, không còn câu hỏi chặn kế hoạch. Giữ đủ FR/QT/AC gốc của SRS; lựa chọn chủ dự án đã xác nhận ghi `OWNER_CONFIRMED`, lựa chọn kỹ thuật theo ủy quyền ghi `DELEGATED_SELECTION`. Cách tổ chức tài liệu và chi tiết chưa được baseline chốt vẫn là **PROPOSED**. Đây là kế hoạch biên soạn, chưa phải bộ contract/quy tắc thực thi đã tạo.
 
-Nguồn chính: [SRS bản gốc](Source/SRS_v2.pdf), trang 7-17 và 20-21. Đọc cùng [kế hoạch API](03-API-PLAN.md), [kế hoạch dữ liệu](04-DATABASE-PLAN.md), [câu trả lời](09-OWNER-QUESTIONS.md), [sổ quyết định](10-DECISIONS-AND-HANDOFF.md) và [baseline kỹ thuật](12-SHARED-TECHNICAL-BASELINE.md).
+Nguồn chính: [SRS bản gốc](../../Planning/Source/SRS_v2.pdf), trang 7-17 và 20-21. Đọc cùng [kế hoạch API](03-API-PLAN.md), [kế hoạch dữ liệu](04-DATABASE-PLAN.md), [câu trả lời](09-OWNER-QUESTIONS.md), [sổ quyết định](10-DECISIONS-AND-HANDOFF.md) và [baseline kỹ thuật](12-SHARED-TECHNICAL-BASELINE.md).
 
 ## 0. Audit thay đổi yêu cầu sau khi nhận câu trả lời
 

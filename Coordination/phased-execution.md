@@ -23,7 +23,7 @@ Nên chia khi task bao gồm cả role/nhiều nhóm nghiệp vụ, nhiều lớ
 
 ## Thông báo và kế hoạch khi công việc lớn
 
-Trước khi sửa một loạt file, giải thích cho chính người giao việc rằng làm toàn bộ trong một lần có nguy cơ hết ngữ cảnh/hạn mức hoặc không đủ thời gian kiểm tra. Đề xuất kế hoạch theo [mẫu giai đoạn](phase-plan-template.md), gồm:
+Trước khi sửa một loạt file, giải thích cho chính người giao việc rằng làm toàn bộ trong một lần có nguy cơ hết ngữ cảnh/hạn mức hoặc không đủ thời gian kiểm tra. Đề xuất kế hoạch theo [mẫu giai đoạn](../archive/coordination/phase-plan-template.md), gồm:
 
 1. Task/role và danh sách operationId đầy đủ đã được giao.
 2. Mỗi giai đoạn làm operation nào, file nào, phụ thuộc gì và đầu ra gì.
@@ -78,7 +78,7 @@ Task nhỏ hơn có thể làm trong một phiên nếu đủ điều kiện. Au
 
 ## Checkpoint và tiếp tục phiên sau
 
-Dùng một hồ sơ tiến độ riêng: `Coordination/tasks/<TASK-ID>/progress.md` theo [mẫu checkpoint](progress-template.md). `<TASK-ID>` là mã task đã xác nhận, không ghi đè tiến độ của người khác. Cập nhật sau mỗi nhóm API đã kiểm tra, khi phát hiện phụ thuộc/lỗi lớn, trước đổi giai đoạn và trước kết thúc phiên; không chỉ ghi trong chat.
+Dùng một hồ sơ tiến độ riêng: `archive/tasks/<TASK-ID>/progress.md` theo [mẫu checkpoint](../archive/coordination/progress-template.md). `<TASK-ID>` là mã task đã xác nhận, không ghi đè tiến độ của người khác. Cập nhật sau mỗi nhóm API đã kiểm tra, khi phát hiện phụ thuộc/lỗi lớn, trước đổi giai đoạn và trước kết thúc phiên; không chỉ ghi trong chat.
 
 Checkpoint phải đủ để AI khác tiếp tục: revision/role/task/phạm vi, giai đoạn, operation đã làm, file/hàm/router, test thực tế, lỗi còn lại, thao tác đang dở, bước tiếp theo chính xác và quyết định chưa có. Không lưu mật khẩu, cookie/token, connection string thật hoặc log nhạy cảm.
 

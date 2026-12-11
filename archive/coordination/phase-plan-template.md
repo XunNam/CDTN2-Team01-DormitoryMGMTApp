@@ -1,6 +1,6 @@
 # Mẫu kế hoạch thực hiện theo giai đoạn
 
-Dùng cùng [quy tắc chia giai đoạn](phased-execution.md) và [mẫu task](task-template.md). Kế hoạch nằm tại `Coordination/tasks/<TASK-ID>/plan.md`; ghi đúng task được giao, không tự tạo phân công cho người khác.
+Dùng cùng [quy tắc chia giai đoạn](../../Coordination/phased-execution.md) và [mẫu task](task-template.md). Kế hoạch nằm tại `Coordination/tasks/<TASK-ID>/plan.md`; ghi đúng task được giao, không tự tạo phân công cho người khác.
 
 ```text
 Task / role / owner / reviewer:

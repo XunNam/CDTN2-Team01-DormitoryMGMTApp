@@ -1,4 +1,4 @@
-> Đã chạy PASS ngày 02/11/2026. Shared auth và kiểm HTTP xuyên role hiện đã có; xem [báo cáo review](../../../../Coordination/reports/2026-11-02-api-managers-review.md). Nội dung dưới mô tả phạm vi test service và cách fixture được giữ.
+> Đã chạy PASS ngày 02/11/2026. Shared auth và kiểm HTTP xuyên role hiện đã có; xem [báo cáo review](../../../../archive/reports/2026-11-02-api-managers-review.md). Nội dung dưới mô tả phạm vi test service và cách fixture được giữ.
 
 # Management role database test
 

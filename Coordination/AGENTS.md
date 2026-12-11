@@ -8,7 +8,7 @@ Tuân thủ [AGENTS gốc](../AGENTS.md). Chỉ sửa trong bản clone reposito
 - Nếu đã rõ role nhưng chưa rõ phạm vi, đọc [danh mục contract](../API%20Endpoint/README.md) và hỏi người giao chọn operation/task; không tự làm toàn bộ role.
 - Sửa nhiệm vụ, quyền sở hữu, dependency hoặc trạng thái hoàn thành phải có căn cứ trong task/handoff; không đổi `DONE` chỉ vì tồn tại file hoặc AI đã trả lời xong.
 - Phần nền dùng chung, auth, SQL, DTO và transaction protocol do Bùi Thế Anh điều phối. Người đang làm một role phải đề xuất thay đổi qua task, không tự sửa shared để né dependency.
-- Tài liệu nhận việc, triển khai và bàn giao ở [README](README.md), [mẫu task](task-template.md), [bản đồ code](code-ownership.md), [quy trình](implementation-workflow.md), [mẫu bàn giao](handoff-template.md).
+- Tài liệu nhận việc, triển khai và bàn giao ở [README](README.md), [mẫu task](../archive/coordination/task-template.md), [bản đồ code](code-ownership.md), [quy trình](implementation-workflow.md), [mẫu bàn giao](../archive/coordination/handoff-template.md).
 
 ## Khối lượng và giai đoạn thực hiện
 

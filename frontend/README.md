@@ -1,6 +1,6 @@
 # DormFlow · Frontend
 
-Cập nhật tích hợp 05/11/2026: code hiện có cả ADMIN/BQL/SV. Đã kiểm 51/51 API qua Next.js thật tới backend/PostgreSQL và đăng nhập Chrome cho ba role; các đoạn kết quả task cũ bên dưới được giữ làm lịch sử. Xem [báo cáo hiện hành](../Coordination/reports/2026-11-05-backend-frontend-integration.md). Chạy lại kiểm thử thật từ backend bằng `npm run test:frontend`; suite `test:e2e` dưới đây vẫn dùng API giả.
+Cập nhật tích hợp 05/11/2026: code hiện có cả ADMIN/BQL/SV. Đã kiểm 51/51 API qua Next.js thật tới backend/PostgreSQL và đăng nhập Chrome cho ba role; các đoạn kết quả task cũ bên dưới được giữ làm lịch sử. Xem [báo cáo hiện hành](../archive/reports/2026-11-05-backend-frontend-integration.md). Chạy lại kiểm thử thật từ backend bằng `npm run test:frontend`; suite `test:e2e` dưới đây vẫn dùng API giả.
 
 Ứng dụng Next.js 16.4.4/React 19.3.0, TypeScript/App Router/CSS Modules. Đã hiện thực đăng nhập, luồng ADMIN và frontend Management (BQL) theo prototype Campus Modern được duyệt. Dependency chính xác giữ trong package-lock.json; dùng Node.js 26+ và npm 11+.
 
@@ -88,4 +88,4 @@ Kết quả task FE-ADMIN-20261103: lint/typecheck/production build đạt; 46 t
 - e2e/: Playwright với API giả.
 - next.config.ts: proxy cùng origin; không kết nối PostgreSQL từ frontend.
 
-Nhánh frontend/admin-pages được tạo từ main chưa có frontend; nền đăng nhập được kế thừa từ source commit 85602024 trên frontend/login-page. Không merge/cherry-pick hoặc sửa nhánh đăng nhập. Task này bổ sung frontend đầy đủ trong nhánh ADMIN; Git chỉ gồm frontend và hồ sơ FE-ADMIN-20261103. Thiết kế designs/ được giữ riêng. Xem [checkpoint](../Coordination/tasks/FE-ADMIN-20261103/progress.md) để tiếp tục review và kiểm chứng với backend thật.
+Nhánh frontend/admin-pages được tạo từ main chưa có frontend; nền đăng nhập được kế thừa từ source commit 85602024 trên frontend/login-page. Không merge/cherry-pick hoặc sửa nhánh đăng nhập. Task này bổ sung frontend đầy đủ trong nhánh ADMIN; Git chỉ gồm frontend và hồ sơ FE-ADMIN-20261103. Thiết kế designs/ được giữ riêng. Xem [checkpoint](../archive/tasks/FE-ADMIN-20261103/progress.md) để tiếp tục review và kiểm chứng với backend thật.

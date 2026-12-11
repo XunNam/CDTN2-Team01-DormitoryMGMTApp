@@ -1,6 +1,6 @@
 # Quy tắc nghiệp vụ VLU DormFlow
 
-Revision **1.0.0**. Các QT-01..QT-17 là `SRS_CONFIRMED` (SRS trang20–21); các làm rõ giữ Q-25..27 và [decision](../Planning/10-DECISIONS-AND-HANDOFF.md). Cách biểu diễn kỹ thuật/validation/lock là `DELEGATED_SELECTION` theo prompt tạo bộ đặc tả, không giả là nguyên văn SRS.
+Revision **1.0.0**. Các QT-01..QT-17 là `SRS_CONFIRMED` (SRS trang20–21); các làm rõ giữ Q-25..27 và [decision](../archive/planning/10-DECISIONS-AND-HANDOFF.md). Cách biểu diễn kỹ thuật/validation/lock là `DELEGATED_SELECTION` theo prompt tạo bộ đặc tả, không giả là nguyên văn SRS.
 
 | Tệp | Nội dung chuẩn |
 |---|---|

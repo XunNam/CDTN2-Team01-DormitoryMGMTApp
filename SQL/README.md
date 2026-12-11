@@ -6,7 +6,7 @@ Revision **1.0.0**, `DELEGATED_SELECTION` cho cột/độ dài/protocol cụ th�
 
 ## Người thực hiện kiểm thử
 
-Bùi Thế Anh dựng PostgreSQL và chạy SQL/integration sau khi nhận backend. Ba thành viên không cần PostgreSQL/psql/Docker local; chỉ Node/npm cho build và unit test. Các lệnh bên dưới dành cho máy Anh, không là điều kiện bắt đầu code role. Xem [phân công](../Coordination/testing-responsibilities.md).
+Bùi Thế Anh dựng PostgreSQL và chạy SQL/integration sau khi nhận backend. Ba thành viên không cần PostgreSQL/psql local; chỉ Node/npm cho build và unit test. Các lệnh bên dưới dành cho máy Anh, không là điều kiện bắt đầu code role. Xem [phân công](../Coordination/testing-responsibilities.md).
 
 ## Dựng database thử nghiệm
 
