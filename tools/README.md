@@ -55,3 +55,20 @@ sudo bash tools/uninstall-postgres-ubuntu.sh --purge-data
 ```
 
 Sao lưu và kiểm tra khả năng khôi phục trước khi gỡ. Xem [hướng dẫn Ubuntu](../UBUNTU-DEMO.md) để kiểm tra dịch vụ, hiểu phạm vi gỡ, các đường dẫn tùy biến bị từ chối và cách cài lại.
+
+## Công cụ Raspberry Pi OS (64-bit)
+
+Bộ script dành riêng cho **Raspberry Pi chạy hệ điều hành 64-bit (`aarch64`/`arm64`)** (khuyến nghị Raspberry Pi 4 hoặc Raspberry Pi 5 với Raspberry Pi OS Bookworm/Trixie 64-bit, hoặc Ubuntu Server for Raspberry Pi; tối thiểu **2 GB RAM + swap** khi build Next.js, khuyến nghị 4 GB+):
+
+```bash
+bash tools/setup-postgres-rpi.sh --origin https://[domain]
+bash tools/build-production-rpi.sh
+bash tools/start-production-rpi.sh
+```
+
+- **Bắt buộc bản 64-bit (`aarch64`):** Cả 3 script từ chối hệ điều hành 32-bit (`armv7l`/`armhf`) vì Node.js 26, Next.js 16 SWC và kho PGDG PostgreSQL 18 không hỗ trợ ARM 32-bit.
+- **Kho PGDG `arm64` & bảo mật tương đương bản Ubuntu:** `setup-postgres-rpi.sh` ghim kiến trúc `arch=arm64` cho kho APT PGDG, kiểm tra SHA-256 khóa ký PostgreSQL, tạo role ít quyền `dormflow_app` với mật khẩu 32 byte ngẫu nhiên và tự bật `hostssl` khi PostgreSQL hỗ trợ SSL.
+- **Tối ưu bộ nhớ lúc build:** `build-production-rpi.sh` tự đọc `/proc/meminfo` và đặt `NODE_OPTIONS=--max-old-space-size=...` phù hợp nếu Pi có dưới 4 GB RAM (và cảnh báo nếu tổng RAM + swap nhỏ hơn 2 GB).
+- **Khóa phiên bản mặc định:** Tương tự bộ script Ubuntu, mặc định khóa **Node.js 26** (`linux-arm64`) và **PostgreSQL 18**; truyền thêm `--allow-newer-versions` nếu muốn chạy trên phiên bản mới hơn (kèm cảnh báo tương thích).
+- **Truy cập HTTPS từ ngoài:** Dùng `cloudflared` bản `linux-arm64` trỏ về `http://127.0.0.1:3000`, giữ `APP_ORIGIN=https://[domain]`, `COOKIE_SECURE=true` và `TRUST_PROXY=true`.
+
